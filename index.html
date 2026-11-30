@@ -18,7 +18,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="meninges/commun/style.css">
 <style>
-  /* Accueil unique : les jeux (un dépôt chacun), puis l'entraînement express (exercices de meninges/).
+  /* Accueil unique : tous les jeux, rangés par thème (THEMES dans meninges/commun/commun.js).
      Cartes : icône à gauche, texte sur toute la largeur restante, infos (record) sous la description. */
   .tete { padding-top: 18px; }
   .tete h1 { font-family: var(--f-display); font-weight: 800; font-size: clamp(1.7rem, 8vw, 2.1rem); margin: 0; letter-spacing: -.02em; line-height: 1.1; }
@@ -43,20 +43,34 @@
   .meta span.fait { background: color-mix(in srgb, var(--bon) 18%, transparent); color: var(--bon); }
   .chevron { color: var(--muted); }
   .pied { color: var(--muted); font-size: .8rem; text-align: center; line-height: 1.5; margin: 10px 0 4px; }
+  .pied a { color: var(--muted); }
+  .raccourcis { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .raccourci { display: flex; flex-direction: column; gap: 2px; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 12px 14px; text-decoration: none; color: var(--ink); touch-action: manipulation; min-width: 0; }
+  .raccourci:active { transform: scale(.985); }
+  .raccourci strong { font-family: var(--f-display); font-size: 1rem; }
+  .raccourci span { color: var(--muted); font-size: .8rem; line-height: 1.35; }
+  .theme { display: flex; flex-direction: column; gap: 10px; }
+  .theme h2 { font-family: var(--f-display); font-size: 1.15rem; margin: 8px 0 0; display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+  .theme h2 small { font-family: var(--f-body); font-size: .78rem; font-weight: 600; color: var(--muted); white-space: nowrap; }
+  .theme > p { margin: -6px 0 0; color: var(--muted); font-size: .85rem; line-height: 1.4; }
 </style>
 </head>
 <body>
 <div class="app">
   <header class="tete"><h1>Méninges</h1></header>
-  <ul class="liste" id="jeux" aria-label="Jeux"></ul>
+  <nav class="raccourcis" aria-label="Raccourcis">
+    <a class="raccourci" href="meninges/niveau/"><strong>Mon niveau</strong><span id="txt-serie">Progrès et sauvegarde</span></a>
+    <a class="raccourci" href="meninges/science/"><strong>Ce que dit la science</strong><span>Ce que ces jeux entraînent vraiment</span></a>
+  </nav>
+  <div id="jeux"></div>
 
-  <p class="pied">Tes scores restent dans ce téléphone.</p>
+  <p class="pied">Tes scores restent dans ce téléphone. <a href="meninges/niveau/#sauvegarde">Sauvegarder</a></p>
 </div>
 <script src="meninges/commun/commun.js"></script>
 <script>
 // Pour ajouter un jeu : une ligne ici (le jeu vit dans son propre dépôt GitHub, à l'adresse /nom-du-depot/).
 const JEUX = [
-  { nom: "Le Mot Juste", lien: "le-mot-juste/", icone: "le-mot-juste/icones/icone-192.png", texte: "Trouve le mot de 5 à 8 lettres en 6 essais, puis découvre sa définition.", meta: () => metaMotJuste() }
+  { nom: "Le Mot Juste", theme: "langage", lien: "le-mot-juste/", icone: "le-mot-juste/icones/icone-192.png", texte: "Trouve le mot de 5 à 8 lettres en 6 essais, puis découvre sa définition.", meta: () => metaMotJuste() }
 ];
 // Icônes des exercices (SVG au trait, 24×24)
 const ICONES = {
@@ -66,13 +80,23 @@ const ICONES = {
   "maison-qui-compte": '<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>',
   "ordre-nombres": '<rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/><path d="M7 5.5v3"/>',
   "syllabes": '<path d="M4 10v4M8 7v10M12 9v6M16 5v14M20 10v4"/>',
-  "lecture-rapide": '<path d="M2 5c3-1 6-1 10 1 4-2 7-2 10-1v14c-3-1-6-1-10 1-4-2-7-2-10-1z"/><path d="M12 6v14"/>'
+  "lecture-rapide": '<path d="M2 5c3-1 6-1 10 1 4-2 7-2 10-1v14c-3-1-6-1-10 1-4-2-7-2-10-1z"/><path d="M12 6v14"/>',
+  "le-bon-accord": '<path d="M3 19 8 5l5 14"/><path d="M5 14h6"/><path d="m14 15 3 3 5-6"/>',
+  "conjugue-vite": '<circle cx="14" cy="14" r="7"/><path d="M14 10v4l2.5 2"/><path d="M12 3h4"/><path d="M2 10h3"/><path d="M1 14h3"/><path d="M2 18h3"/>',
+  "bonne-affaire": '<path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1"/><path d="M15.5 10.5l-5 5"/><circle cx="10.5" cy="10.5" r=".6"/><circle cx="15.5" cy="15.5" r=".6"/>',
+  "ordre-de-grandeur": '<path d="M4 20h16"/><path d="M6 20v-4"/><path d="M12 20v-8"/><path d="M18 20V8"/><path d="M5 7c1.5-1.3 3-1.3 4.5 0s3 1.3 4.5 0"/><path d="M5 11c1.5-1.3 3-1.3 4.5 0s3 1.3 4.5 0"/>',
+  "idee-principale": '<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h7"/><path d="M8 8h6"/><path d="M8 12h4"/><path d="M8 16h3"/><path d="M18 18v-1.5a3.5 3.5 0 1 0-3 0V18z"/><path d="M15.5 21h2"/>',
+  "le-mot-precis": '<circle cx="11" cy="13" r="8"/><circle cx="11" cy="13" r="4"/><path d="M11 13l9-9"/><path d="M16 4h4v4"/>',
+  "le-faux-ami": '<rect x="3" y="4" width="12" height="9" rx="2"/><rect x="9" y="11" width="12" height="9" rx="2"/><path d="M13 14l4 3"/><path d="M17 14l-4 3"/>',
+  "la-commande": '<path d="M5 8h14l-1.2 12H6.2z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/><path d="M9.5 13h5"/>',
+  "bien-entendu": '<path d="M7 9a5 5 0 0 1 10 0c0 3-3 4-3.5 6.5A3 3 0 0 1 8.5 18"/><path d="M10 9.5a2 2 0 0 1 4 0c0 1.2-1 1.6-1.5 2.5"/>',
+  "suis-la-consigne": '<path d="M4 7h13"/><path d="m14 4 3 3-3 3"/><path d="M20 17H7"/><path d="m10 14-3 3 3 3"/>'
 };
 const svg = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const CHEVRON = '<svg class="chevron" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
 
 const M = Meninges, e = M.echap;
-const auj = new Date().toISOString().slice(0, 10);
+const auj = M.aujourdhui();
 const faitAuj = slug => M.historique(slug).some(h => h.date === auj);
 const lireBrut = cle => { try { return JSON.parse(localStorage.getItem(cle)); } catch { return null; } };
 
@@ -83,21 +107,33 @@ const metaMotJuste = () => {
   return carnet.length ? `<span>${ok} mot${ok > 1 ? "s" : ""} trouvé${ok > 1 ? "s" : ""}</span>` : '<span class="nouveau">Pas encore joué</span>';
 };
 
-const cartes = [
-  ...JEUX.map(j => `<li><a class="carte-jeu" href="${e(j.lien)}">
+const carteJeu = j => `<li><a class="carte-jeu" href="${e(j.lien)}">
     <img class="pastille" src="${e(j.icone)}" alt="" width="48" height="48">
-    <span class="txt"><strong>${e(j.nom)}</strong><span class="resume">${e(j.texte)}</span><span class="meta">${j.meta ? j.meta() : ""}</span></span>${CHEVRON}</a></li>`),
-  ...M.EXERCICES.map(x => {
-    const r = M.meilleur(x.slug);
-    const meta = (r === null ? '<span class="nouveau">Pas encore joué</span>' : `<span>Record : ${e(M.formatScore(x.slug, r))}</span>`) +
-                 (faitAuj(x.slug) ? '<span class="fait">✓ Fait aujourd\'hui</span>' : "");
-    return `<li><a class="carte-jeu" href="meninges/exercices/${x.slug}/" style="--c:${x.couleur}">
-      <span class="pastille">${svg(ICONES[x.slug] || "")}</span>
-      <span class="txt"><strong>${e(x.nom)}</strong><span class="resume">${e(x.resume)}</span><span class="meta">${meta}</span></span>${CHEVRON}
-    </a></li>`;
-  })
-];
-document.getElementById("jeux").innerHTML = cartes.join("");
+    <span class="txt"><strong>${e(j.nom)}</strong><span class="resume">${e(j.texte)}</span><span class="meta">${j.meta ? j.meta() : ""}</span></span>${CHEVRON}</a></li>`;
+const carteExo = x => {
+  const r = M.meilleur(x.slug);
+  const meta = (r === null ? '<span class="nouveau">Pas encore joué</span>' : `<span>Niveau ${M.niveau(x.slug)}</span><span>Record : ${e(M.formatScore(x.slug, r))}</span>`) +
+               (faitAuj(x.slug) ? '<span class="fait">✓ Fait aujourd’hui</span>' : "");
+  return `<li><a class="carte-jeu" href="meninges/exercices/${x.slug}/" style="--c:${x.couleur}">
+    <span class="pastille">${svg(ICONES[x.slug] || "")}</span>
+    <span class="txt"><strong>${e(x.nom)}</strong><span class="resume">${e(x.resume)}</span><span class="meta">${meta}</span></span>${CHEVRON}
+  </a></li>`;
+};
+
+// Un bloc par thème : ses jeux (dépôts séparés), puis ses exercices Méninges
+document.getElementById("jeux").innerHTML = M.THEMES.map(th => {
+  const cartes = [...JEUX.filter(j => j.theme === th.id).map(carteJeu), ...M.EXERCICES.filter(x => x.theme === th.id).map(carteExo)];
+  if (!cartes.length) return "";
+  const nv = M.niveauTheme(th.id);
+  return `<section class="theme" aria-label="${e(th.nom)}">
+    <h2>${e(th.nom)}${nv === null ? "" : `<small>niveau ${nv.toFixed(1).replace(".", ",")}</small>`}</h2>
+    <p>${e(th.resume)}</p>
+    <ul class="liste">${cartes.join("")}</ul>
+  </section>`;
+}).join("");
+
+const s = M.serie();
+if (s > 0) document.getElementById("txt-serie").textContent = s === 1 ? "1 jour d'affilée" : s + " jours d'affilée";
 </script>
 </body>
 </html>
