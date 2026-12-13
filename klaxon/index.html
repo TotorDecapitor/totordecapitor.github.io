@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Klaxon</title>
+<meta name="description" content="Désembouteille le parking et fais monter chaque passager dans le véhicule de sa couleur.">
+<meta name="theme-color" content="#7fcb6a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Klaxon">
+<link rel="icon" type="image/svg+xml" href="icone.svg">
+<link rel="apple-touch-icon" href="icone-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <header id="hud">
+    <button class="rond" id="b-pause" aria-label="Pause et réglages">
+      <svg viewBox="0 0 24 24"><path d="M5 7h14M5 12h14M5 17h14"/></svg>
+    </button>
+    <div class="pill niv"><span>Niveau</span><b id="h-niv">1</b></div>
+    <div class="pill prog">
+      <div class="barre"><i id="h-barre"></i></div>
+      <span id="h-reste">0</span>
+    </div>
+    <div class="pill or" id="h-or"><i class="piece"></i><b id="h-pieces">0</b></div>
+  </header>
+
+  <main id="scene">
+    <canvas id="c"></canvas>
+    <div id="banniere"></div>
+    <div id="bulle"></div>
+    <div id="toast"></div>
+  </main>
+
+  <nav id="bonus">
+    <button id="bo-place" aria-label="Ajouter une place">
+      <span class="ic"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="3"/><path d="M12 9v6M9 12h6"/></svg></span>
+      <span class="t">+1 place</span>
+      <span class="prix"><i class="piece"></i><b id="px-place">100</b></span>
+    </button>
+    <button id="bo-grue" aria-label="Grue">
+      <span class="ic"><svg viewBox="0 0 24 24"><path d="M5 21V4h14"/><path d="M5 8l4-4"/><path d="M16 4v6"/><path d="M14 13a2 2 0 1 0 4 0c0-1-2-1-2-3"/><path d="M2 21h7"/></svg></span>
+      <span class="t">Grue</span>
+      <span class="prix"><i class="piece"></i><b id="px-grue">150</b></span>
+    </button>
+    <button id="bo-rejouer" aria-label="Recommencer le niveau">
+      <span class="ic"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v5h5"/></svg></span>
+      <span class="t">Rejouer</span>
+    </button>
+  </nav>
+</div>
+
+<!-- Accueil -->
+<div class="overlay show" id="ov-titre">
+  <div class="carte">
+    <div class="logo">
+      <svg class="logo-auto" viewBox="0 0 120 64" aria-hidden="true">
+        <rect x="8" y="14" width="104" height="40" rx="14" fill="#ff4757" stroke="#b8232f" stroke-width="3"/>
+        <rect x="30" y="20" width="34" height="14" rx="5" fill="#2b3550"/>
+        <rect x="70" y="20" width="26" height="14" rx="5" fill="#2b3550"/>
+        <circle cx="32" cy="54" r="9" fill="#262a38"/><circle cx="88" cy="54" r="9" fill="#262a38"/>
+        <circle cx="32" cy="54" r="3.5" fill="#cfd3df"/><circle cx="88" cy="54" r="3.5" fill="#cfd3df"/>
+        <rect x="103" y="28" width="9" height="8" rx="3" fill="#fff4b0"/>
+      </svg>
+      <h1>KLAXON</h1>
+    </div>
+    <p class="accroche">Désembouteille le parking.<br>Fais monter tout le monde !</p>
+    <button class="gros" id="b-jouer">Jouer · niveau <span id="t-niv">1</span></button>
+    <div class="or-titre"><i class="piece"></i><b id="t-pieces">0</b> pièces</div>
+    <details class="aide">
+      <summary>Comment jouer ?</summary>
+      <ol>
+        <li><b>Touche un véhicule</b> : il roule tout droit dans le sens de sa flèche. Si un autre lui bloque le passage, il klaxonne et revient.</li>
+        <li>Une fois sorti, il se gare sur une des <b>5 places</b> en haut.</li>
+        <li>Les passagers <b>montent tout seuls</b> dans le véhicule de leur couleur, dans l'ordre de la file. Plein, il s'en va et libère sa place.</li>
+        <li>Si toutes les places sont prises et que le premier de la file ne trouve pas sa couleur : <b>bouchon</b>, c'est perdu.</li>
+        <li>Les véhicules gris gardent leur couleur secrète jusqu'à ce qu'ils aient la voie libre.</li>
+        <li>Bonus : <b>+1 place</b> pour souffler, et la <b>grue</b> pour soulever n'importe quel véhicule, même bloqué.</li>
+      </ol>
+    </details>
+  </div>
+</div>
+
+<!-- Pause -->
+<div class="overlay" id="ov-pause">
+  <div class="carte petite">
+    <h2>Pause</h2>
+    <div class="btns">
+      <button class="gros" id="b-reprendre">Reprendre</button>
+      <button id="b-recommencer">Recommencer le niveau</button>
+      <div class="reglages">
+        <button class="bascule" id="b-musique"><span>Musique</span><i></i></button>
+        <button class="bascule" id="b-sons"><span>Bruitages</span><i></i></button>
+      </div>
+      <button id="b-accueil">Accueil</button>
+    </div>
+  </div>
+</div>
+
+<!-- Victoire -->
+<div class="overlay" id="ov-gagne">
+  <div class="carte petite">
+    <div class="etoiles"><i></i><i></i><i></i></div>
+    <h2>Bravo !</h2>
+    <p class="sous" id="g-texte">Niveau 1 réussi</p>
+    <div class="gain"><i class="piece grosse"></i><b id="g-gain">+25</b></div>
+    <div class="btns"><button class="gros" id="b-suivant">Niveau suivant</button></div>
+  </div>
+</div>
+
+<!-- Défaite -->
+<div class="overlay" id="ov-perdu">
+  <div class="carte petite">
+    <h2>Bouchon !</h2>
+    <p class="sous">Toutes les places sont prises et le premier passager ne trouve pas sa couleur.</p>
+    <div class="btns">
+      <button class="gros" id="b-continuer">+1 place et continuer <span class="prix"><i class="piece"></i><b id="px-continuer">100</b></span></button>
+      <button id="b-reessayer">Recommencer</button>
+    </div>
+  </div>
+</div>
+
+<script src="coeur.js"></script>
+<script src="jeu.js"></script>
+</body>
+</html>

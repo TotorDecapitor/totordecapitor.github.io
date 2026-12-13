@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="ciel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fd97a"/><stop offset="1" stop-color="#5fb553"/></linearGradient>
+    <linearGradient id="caisse" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff6b77"/><stop offset="1" stop-color="#e8323f"/></linearGradient>
+  </defs>
+  <rect width="512" height="512" fill="url(#ciel)"/>
+  <rect x="0" y="352" width="512" height="160" fill="#4d5366"/>
+  <rect x="0" y="420" width="512" height="10" fill="#ffffff" opacity=".55"/>
+  <g fill="none" stroke="#ffffff" stroke-width="18" stroke-linecap="round" opacity=".95">
+    <path d="M404 150a70 70 0 0 1 0 90"/>
+    <path d="M440 120a115 115 0 0 1 0 150"/>
+  </g>
+  <rect x="62" y="196" width="320" height="150" rx="48" fill="url(#caisse)" stroke="#b8232f" stroke-width="10"/>
+  <rect x="122" y="160" width="190" height="80" rx="30" fill="url(#caisse)" stroke="#b8232f" stroke-width="10"/>
+  <rect x="140" y="176" width="70" height="52" rx="14" fill="#2b3550"/>
+  <rect x="224" y="176" width="70" height="52" rx="14" fill="#2b3550"/>
+  <rect x="150" y="182" width="16" height="36" rx="6" fill="#ffffff" opacity=".35"/>
+  <rect x="350" y="250" width="34" height="26" rx="9" fill="#fff4b0"/>
+  <rect x="62" y="262" width="22" height="22" rx="6" fill="#ffd23f"/>
+  <circle cx="140" cy="346" r="42" fill="#262a38"/><circle cx="304" cy="346" r="42" fill="#262a38"/>
+  <circle cx="140" cy="346" r="17" fill="#cfd3df"/><circle cx="304" cy="346" r="17" fill="#cfd3df"/>
+</svg>
