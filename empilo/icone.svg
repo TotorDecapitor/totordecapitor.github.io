@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <radialGradient id="bg" cx="30%" cy="25%" r="90%"><stop offset="0" stop-color="#2a1d52"/><stop offset="1" stop-color="#07080f"/></radialGradient>
+    <linearGradient id="hl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".45"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="0" fill="url(#bg)"/>
+  <g stroke="rgba(255,255,255,.3)" stroke-width="4">
+    <!-- T violet -->
+    <rect x="156" y="96" width="96" height="96" rx="18" fill="#b26bff"/>
+    <rect x="60" y="192" width="96" height="96" rx="18" fill="#b26bff"/>
+    <rect x="156" y="192" width="96" height="96" rx="18" fill="#b26bff"/>
+    <rect x="252" y="192" width="96" height="96" rx="18" fill="#b26bff"/>
+    <!-- pile -->
+    <rect x="60" y="320" width="96" height="96" rx="18" fill="#2ee6f5"/>
+    <rect x="156" y="320" width="96" height="96" rx="18" fill="#ffd23f"/>
+    <rect x="252" y="320" width="96" height="96" rx="18" fill="#ff4f6d"/>
+    <rect x="348" y="320" width="96" height="96" rx="18" fill="#3ff08a"/>
+    <rect x="348" y="224" width="96" height="96" rx="18" fill="#ff9a3c"/>
+  </g>
+  <g fill="url(#hl)">
+    <rect x="156" y="96" width="96" height="96" rx="18"/><rect x="60" y="192" width="96" height="96" rx="18"/>
+    <rect x="156" y="192" width="96" height="96" rx="18"/><rect x="252" y="192" width="96" height="96" rx="18"/>
+    <rect x="60" y="320" width="96" height="96" rx="18"/><rect x="156" y="320" width="96" height="96" rx="18"/>
+    <rect x="252" y="320" width="96" height="96" rx="18"/><rect x="348" y="320" width="96" height="96" rx="18"/>
+    <rect x="348" y="224" width="96" height="96" rx="18"/>
+  </g>
+</svg>

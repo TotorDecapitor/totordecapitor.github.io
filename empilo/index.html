@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Empilo</title>
+<meta name="description" content="Empile, aligne, explose. Un jeu de blocs qui tombent, nerveux et lumineux.">
+<meta name="theme-color" content="#07080f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Empilo">
+<link rel="icon" type="image/svg+xml" href="icone.svg">
+<link rel="apple-touch-icon" href="icone-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Russo+One&family=Inter:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="logo" aria-label="Empilo">EMPILO</div>
+    <div class="hbtns">
+      <button class="icon-btn" id="btn-music" title="Musique (M)" aria-label="Musique">
+        <svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/><path class="slash" d="M3 3l18 18"/></svg>
+      </button>
+      <button class="icon-btn" id="btn-sfx" title="Bruitages" aria-label="Bruitages">
+        <svg viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4z"/><path class="wave" d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/><path class="slash" d="M3 3l18 18"/></svg>
+      </button>
+      <button class="icon-btn" id="btn-pause" title="Pause (Échap)" aria-label="Pause">
+        <svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="play">
+    <div id="stage">
+      <aside class="left">
+        <div class="panel">
+          <label>Réserve</label>
+          <canvas id="hold"></canvas>
+        </div>
+        <div class="panel stats">
+          <div class="stat"><label>Score</label><b id="s-score">0</b></div>
+          <div class="stat"><label>Record</label><b id="s-best">0</b></div>
+          <div class="stat"><label id="l-level">Niveau</label><b id="s-level">1</b></div>
+          <div class="stat"><label>Lignes</label><b id="s-lines">0</b></div>
+          <div class="stat"><label id="l-time">Temps</label><b id="s-time">0:00</b></div>
+        </div>
+      </aside>
+      <div id="boardWrap"><canvas id="board"></canvas></div>
+      <aside class="right">
+        <div class="panel">
+          <label>Ensuite</label>
+          <canvas id="next"></canvas>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <div id="touchbar">
+    <button data-act="left" aria-label="Gauche"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <button data-act="right" aria-label="Droite"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+    <button data-act="down" aria-label="Descendre"><svg viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></svg></button>
+    <button data-act="ccw" aria-label="Tourner à gauche"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 3v5h5"/></svg></button>
+    <button data-act="cw" aria-label="Tourner à droite"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v5h-5"/></svg></button>
+    <button data-act="hold" class="small" aria-label="Réserve">RÉS.</button>
+    <button data-act="drop" class="hot" aria-label="Chute"><svg viewBox="0 0 24 24"><path d="M6 5l6 6 6-6M6 12l6 6 6-6"/><path d="M5 21h14"/></svg></button>
+  </div>
+</div>
+
+<!-- Menu -->
+<div class="overlay show" id="ov-menu">
+  <div class="card">
+    <div class="logo-big">EMPILO</div>
+    <div class="blocks-deco"><i style="--c:#2ee6f5"></i><i style="--c:#ffd23f"></i><i style="--c:#b26bff"></i><i style="--c:#3ff08a"></i><i style="--c:#ff4f6d"></i><i style="--c:#4f7dff"></i><i style="--c:#ff9a3c"></i></div>
+    <p class="tag">Empile, aligne, explose.</p>
+    <div class="modes">
+      <div class="mode-wrap">
+        <button class="mode" data-mode="marathon" style="--c:#b26bff">
+          <b>Marathon</b><span>Sans fin. Ça accélère toutes les 10 lignes.</span><em id="rec-marathon"></em>
+        </button>
+        <div class="startlvl">
+          <span>Niveau de départ</span>
+          <button id="lvl-minus" aria-label="Moins">−</button><b id="lvl-val">1</b><button id="lvl-plus" aria-label="Plus">+</button>
+        </div>
+      </div>
+      <button class="mode" data-mode="sprint" style="--c:#2ee6f5">
+        <b>Sprint 40</b><span>40 lignes, le plus vite possible.</span><em id="rec-sprint"></em>
+      </button>
+      <button class="mode" data-mode="ultra" style="--c:#ff9a3c">
+        <b>Ultra 2:00</b><span>Le plus de points en 2 minutes.</span><em id="rec-ultra"></em>
+      </button>
+    </div>
+    <details class="help">
+      <summary>Commandes</summary>
+      <div class="help-grid">
+        <h4>Clavier</h4>
+        <p><kbd>←</kbd> <kbd>→</kbd> déplacer · <kbd>↓</kbd> descendre vite</p>
+        <p><kbd>Espace</kbd> chute directe</p>
+        <p><kbd>↑</kbd> / <kbd>X</kbd> tourner · <kbd>Z</kbd> / <kbd>Ctrl</kbd> tourner à l'envers · <kbd>A</kbd> demi-tour</p>
+        <p><kbd>C</kbd> / <kbd>Maj</kbd> réserve · <kbd>Échap</kbd> pause · <kbd>M</kbd> musique</p>
+        <h4>Tactile</h4>
+        <p>Glisse ← → sur le jeu pour déplacer, glisse ↓ pour descendre.</p>
+        <p>Balaye vite vers le bas : chute directe. Vers le haut : réserve.</p>
+        <p>Tape : tourner (tape sur le tiers gauche : tourner à l'envers).</p>
+        <p>Les boutons du bas font la même chose.</p>
+        <h4>Les gros points</h4>
+        <p>4 lignes d'un coup, les T-Spin (tourner la pièce T pour la caser dans un trou), les combos (lignes à la suite) et l'écran vidé à zéro.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- Pause -->
+<div class="overlay" id="ov-pause">
+  <div class="card small">
+    <h2>Pause</h2>
+    <div class="btns">
+      <button class="big" id="btn-resume">Reprendre</button>
+      <button id="btn-restart">Recommencer</button>
+      <button id="btn-menu1">Menu</button>
+    </div>
+  </div>
+</div>
+
+<!-- Fin -->
+<div class="overlay" id="ov-over">
+  <div class="card small">
+    <h2 id="over-title">Partie terminée</h2>
+    <div id="over-badge" class="badge">Nouveau record !</div>
+    <div class="over-main" id="over-main">0</div>
+    <div class="over-sub" id="over-sub">points</div>
+    <div class="over-grid" id="over-grid"></div>
+    <div class="btns">
+      <button class="big" id="btn-again">Rejouer</button>
+      <button id="btn-menu2">Menu</button>
+    </div>
+  </div>
+</div>
+
+<script src="game.js"></script>
+</body>
+</html>
