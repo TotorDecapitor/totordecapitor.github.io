@@ -175,3 +175,6 @@ svg { fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round
   #bonus .t { font-size: .78rem; }
   #bonus .ic { width: 28px; height: 28px; }
 }
+
+/* Retour à l'accueil des jeux */
+.tous { display: inline-block; margin-top: 12px; padding: 10px 14px; color: var(--doux); font-weight: 600; text-decoration: none; }

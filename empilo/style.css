@@ -184,3 +184,6 @@ kbd {
   #touchbar button { height: 60px; }
   #stage, aside { gap: 6px; }
 }
+
+/* Retour à l'accueil des jeux */
+.tous { display: inline-block; margin-top: 12px; padding: 10px 14px; color: var(--muted); font-weight: 600; text-decoration: none; }

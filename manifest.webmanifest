@@ -1,12 +1,12 @@
 {
-  "name": "Méninges",
-  "short_name": "Méninges",
-  "description": "Petits jeux en français pour apprendre et faire travailler sa tête.",
+  "name": "Mes jeux",
+  "short_name": "Mes jeux",
+  "description": "Tous mes petits jeux en français, au même endroit.",
   "lang": "fr",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#000000",
+  "background_color": "#11161f",
   "theme_color": "#11161f",
   "icons": [
     { "src": "icones/icone-192.png", "sizes": "192x192", "type": "image/png" },

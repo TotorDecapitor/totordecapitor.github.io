@@ -3,137 +3,100 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Méninges</title>
-<meta name="description" content="Petits jeux en français pour apprendre et faire travailler sa tête.">
+<title>Mes jeux</title>
+<meta name="description" content="Tous mes petits jeux en français, au même endroit.">
 <meta name="theme-color" content="#eef1f6" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#11161f" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Méninges">
+<meta name="apple-mobile-web-app-title" content="Mes jeux">
 <link rel="apple-touch-icon" href="icones/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="32x32" href="icones/favicon-32.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="meninges/commun/style.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Inter:wght@400;600&display=swap">
 <style>
-  /* Accueil unique : tous les jeux, rangés par thème (THEMES dans meninges/commun/commun.js).
-     Cartes : icône à gauche, texte sur toute la largeur restante, infos (record) sous la description. */
-  .tete { padding-top: 18px; }
-  .tete h1 { font-family: var(--f-display); font-weight: 800; font-size: clamp(1.7rem, 8vw, 2.1rem); margin: 0; letter-spacing: -.02em; line-height: 1.1; }
-  .tete p { margin: 0; color: var(--muted); line-height: 1.5; max-width: 34ch; }
-  .liste { display: flex; flex-direction: column; gap: 10px; list-style: none; margin: 0; padding: 0; }
-  .carte-jeu {
-    display: grid; grid-template-columns: 48px minmax(0, 1fr) 14px; align-items: center; gap: 14px;
-    background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 14px;
-    text-decoration: none; color: var(--ink); touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  :root {
+    --bg: #eef1f6; --surface: #fff; --ink: #18202f; --muted: #5b6578; --line: #c6cedb; --accent: #2c5bd6;
+    --f-display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+    --f-body: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+    color-scheme: light;
   }
-  .carte-jeu:active { transform: scale(.985); }
-  .carte-jeu:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-  .pastille { width: 48px; height: 48px; border-radius: 13px; background: var(--c, var(--key)); display: grid; place-items: center; color: #fff; align-self: start; }
-  img.pastille { display: block; object-fit: cover; }
-  .pastille svg { width: 26px; height: 26px; }
-  .txt { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
-  .txt strong { font-family: var(--f-display); font-size: 1.06rem; line-height: 1.2; }
-  .txt .resume { color: var(--muted); font-size: .88rem; line-height: 1.4; }
-  .meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
-  .meta span { font-size: .75rem; font-weight: 600; padding: 3px 8px; border-radius: 99px; background: var(--key); color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
-  .meta span.nouveau { background: transparent; border: 1px dashed var(--line); color: var(--muted); }
-  .meta span.fait { background: color-mix(in srgb, var(--bon) 18%, transparent); color: var(--bon); }
-  .chevron { color: var(--muted); }
-  .pied { color: var(--muted); font-size: .8rem; text-align: center; line-height: 1.5; margin: 10px 0 4px; }
-  .pied a { color: var(--muted); }
-  .raccourcis { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .raccourci { display: flex; flex-direction: column; gap: 2px; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 12px 14px; text-decoration: none; color: var(--ink); touch-action: manipulation; min-width: 0; }
-  .raccourci:active { transform: scale(.985); }
-  .raccourci strong { font-family: var(--f-display); font-size: 1rem; }
-  .raccourci span { color: var(--muted); font-size: .8rem; line-height: 1.35; }
-  .theme { display: flex; flex-direction: column; gap: 10px; }
-  .theme h2 { font-family: var(--f-display); font-size: 1.15rem; margin: 8px 0 0; display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
-  .theme h2 small { font-family: var(--f-body); font-size: .78rem; font-weight: 600; color: var(--muted); white-space: nowrap; }
-  .theme > p { margin: -6px 0 0; color: var(--muted); font-size: .85rem; line-height: 1.4; }
+  @media (prefers-color-scheme: dark) { :root {
+    --bg: #11161f; --surface: #1b2230; --ink: #e9edf4; --muted: #9aa5b8; --line: #364055; --accent: #7a9cff; color-scheme: dark;
+  } }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink); font-family: var(--f-body);
+    padding: env(safe-area-inset-top) max(16px, env(safe-area-inset-right)) env(safe-area-inset-bottom) max(16px, env(safe-area-inset-left));
+    -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%;
+  }
+  .app { max-width: 960px; margin: 0 auto; padding: 24px 0; }
+  h1 { font-family: var(--f-display); font-weight: 800; font-size: clamp(2rem, 8vw, 2.8rem); letter-spacing: -.02em; line-height: 1.1; margin: 0 0 18px; }
+  /* La grille ajoute des colonnes selon la largeur : 2 sur téléphone, 4 sur ordinateur. */
+  .grille { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, max(140px, 22%)), 1fr)); gap: 14px; }
+  .jeu {
+    height: 100%; display: flex; flex-direction: column; overflow: hidden; border-radius: 20px;
+    background: var(--surface); border: 1px solid var(--line); color: var(--ink); text-decoration: none;
+    touch-action: manipulation; transition: transform .15s ease-out;
+  }
+  .jeu:active { transform: scale(.97); }
+  .jeu:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .jeu img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; }
+  .txt { flex: 1; display: flex; flex-direction: column; gap: 4px; padding: 12px 14px 14px; }
+  .txt strong { font-family: var(--f-display); font-weight: 800; font-size: 1.15rem; line-height: 1.2; }
+  .txt span { color: var(--muted); font-size: .875rem; line-height: 1.4; }
+  .txt .score { color: var(--ink); font-weight: 600; font-size: .8rem; margin-top: auto; padding-top: 6px; font-variant-numeric: tabular-nums; }
+  .pied { color: var(--muted); font-size: .85rem; line-height: 1.5; margin: 24px 0 0; }
+  .pied a { color: inherit; display: inline-block; padding: 6px 0; }
+  @media (hover: hover) { .jeu:hover { transform: translateY(-3px); } }
+  @media (prefers-reduced-motion: reduce) { .jeu { transition: none; } .jeu:hover, .jeu:active { transform: none; } }
 </style>
 </head>
 <body>
 <div class="app">
-  <header class="tete"><h1>Méninges</h1></header>
-  <nav class="raccourcis" aria-label="Raccourcis">
-    <a class="raccourci" href="meninges/niveau/"><strong>Mon niveau</strong><span id="txt-serie">Progrès et sauvegarde</span></a>
-    <a class="raccourci" href="meninges/science/"><strong>Ce que dit la science</strong><span>Ce que ces jeux entraînent vraiment</span></a>
-  </nav>
-  <div id="jeux"></div>
-
-  <p class="pied">Tes scores restent dans ce téléphone. <a href="meninges/niveau/#sauvegarde">Sauvegarder</a></p>
+  <h1>Mes jeux</h1>
+  <main><ul class="grille" id="grille"></ul></main>
+  <p class="pied">Tes scores restent dans cet appareil. <a href="meninges/niveau/#sauvegarde">Les sauvegarder</a></p>
 </div>
-<script src="meninges/commun/commun.js"></script>
 <script>
-// Pour ajouter un jeu : une ligne ici (le jeu vit dans son propre dépôt GitHub, à l'adresse /nom-du-depot/).
+// POUR AJOUTER UN JEU : mettre le jeu dans son dossier (ou son propre dépôt), puis ajouter un bloc à cette liste.
+//   nom, lien, icone (image carrée, 512 px de préférence), texte (une phrase courte)
+//   score (facultatif) : fonction qui renvoie un texte à afficher, ou "" si pas encore joué
+// Penser aussi à mettre dans le menu du jeu un lien de retour vers "../",
+// et à ajouter son préfixe de stockage à PREFIXES_SAUVEGARDE (dépôt meninges, commun/commun.js).
 const JEUX = [
-  { nom: "Le Mot Juste", theme: "langage", lien: "le-mot-juste/", icone: "le-mot-juste/icones/icone-192.png", texte: "Trouve le mot de 5 à 8 lettres en 6 essais, puis découvre sa définition.", meta: () => metaMotJuste() }
+  { nom: "Méninges", lien: "meninges/", icone: "meninges/icones/icone-512.png",
+    texte: "Mémoire, calcul, attention : des exercices pour ta tête.",
+    score: () => { const n = (lire("meninges-jours") || []).length; return n ? pluriel(n, "jour") + " d’entraînement" : ""; } },
+  { nom: "Le Mot Juste", lien: "le-mot-juste/", icone: "le-mot-juste/icones/icone-512.png",
+    texte: "Devine le mot caché en 6 essais.",
+    score: () => { const n = (lire("motjuste-carnet") || []).filter(x => x.gagne).length; return n ? pluriel(n, "mot") + (n > 1 ? " trouvés" : " trouvé") : ""; } },
+  { nom: "Empilo", lien: "empilo/", icone: "empilo/icone-512.png",
+    texte: "Empile les blocs qui tombent et fais des lignes.",
+    score: () => { const r = (lire("empilo.records") || {}).marathon; return r ? "Record : " + r.toLocaleString("fr-BE") : ""; } },
+  { nom: "Klaxon", lien: "klaxon/", icone: "klaxon/icone-512.png",
+    texte: "Vide le parking et fais monter les passagers.",
+    score: () => { const n = (lire("klaxon.etat") || {}).niveau; return n ? "Niveau " + n : ""; } }
 ];
-// Icônes des exercices (SVG au trait, 24×24)
-const ICONES = {
-  "calcul-eclair": '<path d="M7 4v6M4 7h6M14 7h6M5 15l4 4M9 15l-4 4M14 16h6M14 19h6"/>',
-  "couleurs-piegees": '<circle cx="9" cy="9" r="5"/><circle cx="15" cy="9" r="5"/><circle cx="12" cy="15" r="5"/>',
-  "memoire-mots": '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>',
-  "maison-qui-compte": '<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>',
-  "ordre-nombres": '<rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/><path d="M7 5.5v3"/>',
-  "syllabes": '<path d="M4 10v4M8 7v10M12 9v6M16 5v14M20 10v4"/>',
-  "lecture-rapide": '<path d="M2 5c3-1 6-1 10 1 4-2 7-2 10-1v14c-3-1-6-1-10 1-4-2-7-2-10-1z"/><path d="M12 6v14"/>',
-  "le-bon-accord": '<path d="M3 19 8 5l5 14"/><path d="M5 14h6"/><path d="m14 15 3 3 5-6"/>',
-  "conjugue-vite": '<circle cx="14" cy="14" r="7"/><path d="M14 10v4l2.5 2"/><path d="M12 3h4"/><path d="M2 10h3"/><path d="M1 14h3"/><path d="M2 18h3"/>',
-  "bonne-affaire": '<path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1"/><path d="M15.5 10.5l-5 5"/><circle cx="10.5" cy="10.5" r=".6"/><circle cx="15.5" cy="15.5" r=".6"/>',
-  "ordre-de-grandeur": '<path d="M4 20h16"/><path d="M6 20v-4"/><path d="M12 20v-8"/><path d="M18 20V8"/><path d="M5 7c1.5-1.3 3-1.3 4.5 0s3 1.3 4.5 0"/><path d="M5 11c1.5-1.3 3-1.3 4.5 0s3 1.3 4.5 0"/>',
-  "idee-principale": '<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h7"/><path d="M8 8h6"/><path d="M8 12h4"/><path d="M8 16h3"/><path d="M18 18v-1.5a3.5 3.5 0 1 0-3 0V18z"/><path d="M15.5 21h2"/>',
-  "le-mot-precis": '<circle cx="11" cy="13" r="8"/><circle cx="11" cy="13" r="4"/><path d="M11 13l9-9"/><path d="M16 4h4v4"/>',
-  "le-faux-ami": '<rect x="3" y="4" width="12" height="9" rx="2"/><rect x="9" y="11" width="12" height="9" rx="2"/><path d="M13 14l4 3"/><path d="M17 14l-4 3"/>',
-  "la-commande": '<path d="M5 8h14l-1.2 12H6.2z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/><path d="M9.5 13h5"/>',
-  "bien-entendu": '<path d="M7 9a5 5 0 0 1 10 0c0 3-3 4-3.5 6.5A3 3 0 0 1 8.5 18"/><path d="M10 9.5a2 2 0 0 1 4 0c0 1.2-1 1.6-1.5 2.5"/>',
-  "suis-la-consigne": '<path d="M4 7h13"/><path d="m14 4 3 3-3 3"/><path d="M20 17H7"/><path d="m10 14-3 3 3 3"/>'
-};
-const svg = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
-const CHEVRON = '<svg class="chevron" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
 
-const M = Meninges, e = M.echap;
-const auj = M.aujourdhui();
-const faitAuj = slug => M.historique(slug).some(h => h.date === auj);
-const lireBrut = cle => { try { return JSON.parse(localStorage.getItem(cle)); } catch { return null; } };
+const lire = cle => { try { return JSON.parse(localStorage.getItem(cle)); } catch { return null; } };
+const pluriel = (n, mot) => n + " " + mot + (n > 1 ? "s" : "");
+const echap = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+// Un score illisible ne doit jamais empêcher d'afficher les jeux.
+const score = j => { try { return j.score ? j.score() : ""; } catch { return ""; } };
 
-// Le Mot Juste : nombre de mots trouvés, lu dans son carnet (même site)
-const metaMotJuste = () => {
-  const carnet = lireBrut("motjuste-carnet") || [];
-  const ok = carnet.filter(x => x.gagne).length;
-  return carnet.length ? `<span>${ok} mot${ok > 1 ? "s" : ""} trouvé${ok > 1 ? "s" : ""}</span>` : '<span class="nouveau">Pas encore joué</span>';
-};
-
-const carteJeu = j => `<li><a class="carte-jeu" href="${e(j.lien)}">
-    <img class="pastille" src="${e(j.icone)}" alt="" width="48" height="48">
-    <span class="txt"><strong>${e(j.nom)}</strong><span class="resume">${e(j.texte)}</span><span class="meta">${j.meta ? j.meta() : ""}</span></span>${CHEVRON}</a></li>`;
-const carteExo = x => {
-  const r = M.meilleur(x.slug);
-  const meta = (r === null ? '<span class="nouveau">Pas encore joué</span>' : `<span>Niveau ${M.niveau(x.slug)}</span><span>Record : ${e(M.formatScore(x.slug, r))}</span>`) +
-               (faitAuj(x.slug) ? '<span class="fait">✓ Fait aujourd’hui</span>' : "");
-  return `<li><a class="carte-jeu" href="meninges/exercices/${x.slug}/" style="--c:${x.couleur}">
-    <span class="pastille">${svg(ICONES[x.slug] || "")}</span>
-    <span class="txt"><strong>${e(x.nom)}</strong><span class="resume">${e(x.resume)}</span><span class="meta">${meta}</span></span>${CHEVRON}
-  </a></li>`;
-};
-
-// Un bloc par thème : ses jeux (dépôts séparés), puis ses exercices Méninges
-document.getElementById("jeux").innerHTML = M.THEMES.map(th => {
-  const cartes = [...JEUX.filter(j => j.theme === th.id).map(carteJeu), ...M.EXERCICES.filter(x => x.theme === th.id).map(carteExo)];
-  if (!cartes.length) return "";
-  const nv = M.niveauTheme(th.id);
-  return `<section class="theme" aria-label="${e(th.nom)}">
-    <h2>${e(th.nom)}${nv === null ? "" : `<small>niveau ${nv.toFixed(1).replace(".", ",")}</small>`}</h2>
-    <p>${e(th.resume)}</p>
-    <ul class="liste">${cartes.join("")}</ul>
-  </section>`;
-}).join("");
-
-const s = M.serie();
-if (s > 0) document.getElementById("txt-serie").textContent = s === 1 ? "1 jour d'affilée" : s + " jours d'affilée";
+function afficher() {
+  document.getElementById("grille").innerHTML = JEUX.map(j => {
+    const s = score(j);
+    return `<li><a class="jeu" href="${echap(j.lien)}"><img src="${echap(j.icone)}" alt="" width="512" height="512">
+      <span class="txt"><strong>${echap(j.nom)}</strong><span>${echap(j.texte)}</span>${s ? `<span class="score">${echap(s)}</span>` : ""}</span></a></li>`;
+  }).join("");
+}
+afficher();
+// Retour avec le bouton « précédent » : la page peut sortir du cache, on relit les scores.
+window.addEventListener("pageshow", ev => { if (ev.persisted) afficher(); });
 </script>
 </body>
 </html>
