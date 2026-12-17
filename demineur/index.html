@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Démineur</title>
+<meta name="description" content="Ouvre toutes les cases sans toucher une mine.">
+<meta name="theme-color" content="#1d3b4a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Démineur">
+<link rel="icon" type="image/png" href="icone-192.png">
+<link rel="apple-touch-icon" href="icone-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <header id="hud">
+    <button type="button" class="rond" id="b-menu" aria-label="Menu et pause"><svg viewBox="0 0 24 24"><path d="M5 7h14M5 12h14M5 17h14"/></svg></button>
+    <div class="pill"><i class="i-mine"></i><span class="lu">Mines restantes :</span><b id="h-mines">0</b></div>
+    <div class="pill"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9.5 2.5h5"/></svg><span class="lu">Temps :</span><b id="h-temps">0:00</b></div>
+    <button type="button" class="rond son" id="b-sons-jeu" aria-label="Sons"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5V5.5L7.5 9.5z"/><path class="onde" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/><path class="croix" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
+  </header>
+
+  <main id="scene"><div id="grille" role="group" aria-label="Grille du démineur"></div></main>
+
+  <footer id="bas">
+    <div id="outils">
+      <button type="button" id="b-creuser"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 9.5L4 20M9.5 4.5c4-1.5 8 .5 10 2.5M19.5 14.5c1.5-4-.5-8-2.5-10"/></svg>Creuser</button>
+      <button type="button" id="b-drapeau"><i class="i-drap"></i>Drapeau</button>
+    </div>
+    <div id="fin" hidden>
+      <div role="status"><b id="f-titre"></b><span id="f-texte"></span></div>
+      <button type="button" id="b-niveaux">Niveaux</button>
+      <button type="button" class="gros" id="b-rejouer">Rejouer</button>
+    </div>
+  </footer>
+</div>
+
+<div class="overlay" id="ov-titre">
+  <div class="carte">
+    <img src="icone-192.png" alt="" width="84" height="84">
+    <h1>Démineur</h1>
+    <p class="accroche">Ouvre toutes les cases sans toucher une mine.</p>
+    <button type="button" class="gros" id="b-continuer" hidden></button>
+    <div id="niveaux"></div>
+    <button type="button" class="bascule" id="b-sons"><span>Sons</span><i></i></button>
+    <details class="aide">
+      <summary>Comment jouer ?</summary>
+      <ul>
+        <li><b>Touche une case</b> pour l'ouvrir. La première est toujours sans danger.</li>
+        <li>Un <b>chiffre</b> dit combien de mines se cachent dans les 8 cases autour.</li>
+        <li><b>Appuie longtemps</b> sur une case (clic droit sur ordinateur) pour mettre un drapeau là où tu penses qu'il y a une mine. Tu peux aussi choisir l'outil Drapeau en bas.</li>
+        <li>Quand un chiffre a tous ses drapeaux, <b>touche le chiffre</b> : les autres cases autour s'ouvrent d'un coup.</li>
+        <li>Tu gagnes quand il ne reste que les mines. <b>Pas besoin de deviner</b> : la logique suffit.</li>
+      </ul>
+    </details>
+    <a class="tous" href="../">← Tous les jeux</a>
+  </div>
+</div>
+
+<script src="coeur.js"></script>
+<script src="jeu.js"></script>
+</body>
+</html>

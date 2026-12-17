@@ -1,0 +1,16 @@
+{
+  "name": "Sudoku",
+  "short_name": "Sudoku",
+  "description": "Remplis la grille avec les chiffres de 1 à 9.",
+  "lang": "fr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#3a2f6b",
+  "theme_color": "#3a2f6b",
+  "icons": [
+    { "src": "icone-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icone-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

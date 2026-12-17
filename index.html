@@ -78,11 +78,18 @@ const JEUX = [
     score: () => { const r = (lire("empilo.records") || {}).marathon; return r ? "Record : " + r.toLocaleString("fr-BE") : ""; } },
   { nom: "Klaxon", lien: "klaxon/", icone: "klaxon/icone-512.png",
     texte: "Vide le parking et fais monter les passagers.",
-    score: () => { const n = (lire("klaxon.etat") || {}).niveau; return n ? "Niveau " + n : ""; } }
+    score: () => { const n = (lire("klaxon.etat") || {}).niveau; return n ? "Niveau " + n : ""; } },
+  { nom: "Démineur", lien: "demineur/", icone: "demineur/icone-512.png",
+    texte: "Ouvre toutes les cases sans toucher une mine.",
+    score: () => grilles("demineur.scores") },
+  { nom: "Sudoku", lien: "sudoku/", icone: "sudoku/icone-512.png",
+    texte: "Remplis la grille avec les chiffres de 1 à 9.",
+    score: () => grilles("sudoku.scores") }
 ];
 
 const lire = cle => { try { return JSON.parse(localStorage.getItem(cle)); } catch { return null; } };
 const pluriel = (n, mot) => n + " " + mot + (n > 1 ? "s" : "");
+const grilles = cle => { const n = Object.values(lire(cle) || {}).reduce((t, x) => t + (x.gagnes || 0), 0); return n ? pluriel(n, "grille") + (n > 1 ? " gagnées" : " gagnée") : ""; };
 const echap = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 // Un score illisible ne doit jamais empêcher d'afficher les jeux.
 const score = j => { try { return j.score ? j.score() : ""; } catch { return ""; } };
