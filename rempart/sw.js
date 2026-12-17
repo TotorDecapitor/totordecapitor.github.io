@@ -1,6 +1,6 @@
 // Ouverture immédiate et hors ligne : on sert la copie du téléphone, et on la rafraîchit en arrière-plan.
 // À CHAQUE MODIFICATION DU JEU : augmenter le numéro de version, pour que tous les fichiers changent ensemble.
-const CACHE = 'rempart-v1';
+const CACHE = 'rempart-v2';
 const FILES = ['./', './index.html', './coeur.js', './dessin.js', './jeu.js', './style.css', './manifest.webmanifest', './icone-192.png'];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES.map((f) => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting()));

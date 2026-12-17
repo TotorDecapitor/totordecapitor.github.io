@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Rempart</title>
-<meta name="description" content="Construis et améliore tes tours pour arrêter les armées avant le château.">
-<meta name="theme-color" content="#2d2a3d">
+<meta name="description" content="Seconde Guerre mondiale : place tes défenses et arrête les troupes avant ton QG.">
+<meta name="theme-color" content="#2b3026">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Rempart">
@@ -50,21 +50,30 @@
   <div class="carte">
     <img src="icone-192.png" alt="" width="84" height="84">
     <h1>Rempart</h1>
-    <p class="accroche">Des armées marchent sur ton château. Arrête-les !</p>
+    <p class="accroche">Les troupes ennemies avancent vers ton QG. Arrête-les !</p>
     <button type="button" class="gros" id="b-continuer" hidden></button>
     <div id="cartes"></div>
     <button type="button" class="bascule" id="b-sons"><span>Sons</span><i></i></button>
     <details class="aide">
       <summary>Comment jouer ?</summary>
       <ul>
-        <li><b>Touche un emplacement +</b> au bord du chemin et choisis une tour.</li>
-        <li><b>Touche une tour</b> pour l'améliorer (3 fois) ou la vendre. Chaque ennemi battu rapporte de l'or.</li>
-        <li>Un ennemi qui atteint le château te coûte des vies : 1 pour un soldat, 3 pour un géant, 10 pour un chef de guerre. À 0, c'est perdu.</li>
-        <li><b>Archers</b> : rapides, touchent tout. <b>Canon</b> : frappe un groupe, mais pas les ballons. <b>Givre</b> : ralentit. <b>Mage</b> : traverse les armures des chevaliers.</li>
-        <li>Tu peux lancer la vague suivante avant la fin de la première : c'est plus risqué, mais ça rapporte 20 pièces.</li>
+        <li><b>Touche un emplacement +</b> au bord de la route et choisis une défense.</li>
+        <li><b>Touche une défense</b> pour l'améliorer (3 fois) ou la vendre. Chaque ennemi battu rapporte de l'or.</li>
+        <li>Un ennemi qui atteint ton QG te coûte des vies : 3 pour un char, 10 pour un char lourd, 1 pour les autres. À 0, c'est perdu.</li>
+        <li><b>Mitrailleuse</b> : rapide, touche tout. <b>Mortier</b> : frappe un groupe, mais pas les avions. <b>Fumigènes</b> : ralentissent. <b>Antichar</b> : perce les blindages.</li>
+        <li>Chaque carte a <b>10 missions</b>, de plus en plus dures. Gagnes-en 5 pour ouvrir la carte suivante.</li>
+        <li>Tu peux lancer la vague suivante avant la fin de celle en cours : c'est plus risqué, mais ça rapporte 20 pièces.</li>
       </ul>
     </details>
     <a class="tous" href="../">← Tous les jeux</a>
+  </div>
+</div>
+
+<div class="overlay" id="ov-missions">
+  <div class="carte">
+    <h2 id="m-titre"></h2>
+    <div id="missions"></div>
+    <button type="button" class="simple" id="b-retour">← Toutes les cartes</button>
   </div>
 </div>
 
@@ -72,8 +81,8 @@
   <div class="carte">
     <h2>Pause</h2>
     <button type="button" class="gros" id="b-reprendre">Reprendre</button>
-    <button type="button" class="simple" id="b-recommencer">Recommencer la carte</button>
-    <button type="button" class="simple" id="b-cartes">Choisir une carte</button>
+    <button type="button" class="simple" id="b-recommencer">Recommencer la mission</button>
+    <button type="button" class="simple" id="b-cartes">Choisir une mission</button>
     <button type="button" class="bascule" id="b-sons2"><span>Sons</span><i></i></button>
   </div>
 </div>
@@ -84,8 +93,8 @@
     <div class="et grand" id="f-etoiles" aria-hidden="true"></div>
     <p class="accroche" id="f-texte"></p>
     <button type="button" class="gros" id="b-suivante">Carte suivante</button>
-    <button type="button" class="simple" id="b-rejouer">Rejouer cette carte</button>
-    <button type="button" class="simple" id="b-cartes2">Choisir une carte</button>
+    <button type="button" class="simple" id="b-rejouer">Rejouer cette mission</button>
+    <button type="button" class="simple" id="b-cartes2">Choisir une mission</button>
   </div>
 </div>
 

@@ -1,43 +1,46 @@
-// Dessins de Rempart. Le décor et chaque personnage sont dessinés une seule fois, puis recopiés : c'est ce qui garde le jeu fluide.
+// Dessins de Rempart. Le décor et chaque élément sont dessinés une seule fois, puis recopiés : c'est ce qui garde le jeu fluide.
+// Les véhicules et les canons sont vus de dessus, tournés vers la droite : le jeu les fait pivoter.
 (function (global) {
   'use strict';
   const { L, H, CARTES } = Coeur;
-  const ENCRE = '#26222e';
+  const ENCRE = '#24251f';
 
   const THEMES = {
-    prairie: { sol: '#8ccb5e', tache: '#7dbd50', bord: '#b08a55', route: '#e3c48d', deco: ['arbre', 'arbre', 'buisson', 'fleur'] },
-    desert:  { sol: '#ecc779', tache: '#e0b862', bord: '#b57f45', route: '#f8e3b4', deco: ['cactus', 'rocher', 'rocher', 'cactus'] },
-    neige:   { sol: '#e6f0f8', tache: '#d3e3f0', bord: '#8ea6bb', route: '#bccddc', deco: ['sapin', 'sapin', 'rocher', 'sapin'] },
-    volcan:  { sol: '#6d5560', tache: '#5f4953', bord: '#3b2b34', route: '#a98a86', deco: ['lave', 'rocher', 'mort', 'rocher'] },
-    nuit:    { sol: '#3f5d6e', tache: '#375262', bord: '#22353f', route: '#8da3a3', deco: ['sapin', 'arbre', 'champignon', 'rocher'] }
+    bocage:  { sol: '#8fae5f', tache: '#7f9f51', bord: '#7d6543', route: '#b89d72', deco: ['arbre', 'arbre', 'buisson', 'cratere', 'haie'] },
+    desert:  { sol: '#dcbd80', tache: '#cfae6d', bord: '#a27c47', route: '#eed9ad', deco: ['cactus', 'rocher', 'baril', 'cratere', 'rocher'] },
+    ardennes: { sol: '#e4ebee', tache: '#d2dde2', bord: '#8c979d', route: '#b9c3c7', deco: ['sapin', 'sapin', 'sapin', 'rocher', 'cratere'] },
+    ville:   { sol: '#8d8a83', tache: '#7f7c75', bord: '#4e4c48', route: '#b3aea4', deco: ['ruine', 'ruine', 'cratere', 'mort', 'baril'] },
+    nuit:    { sol: '#4a5c55', tache: '#41524b', bord: '#2a3531', route: '#85908a', deco: ['sapin', 'arbre', 'cratere', 'herisson', 'rocher'] }
   };
 
   function toile(w, h) { const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; }
-  function rond(g, x, y, r, f, b, e = 2.5) { g.beginPath(); g.arc(x, y, r, 0, 7); g.fillStyle = f; g.fill(); if (b) { g.lineWidth = e; g.strokeStyle = b; g.stroke(); } }
-  function rect(g, x, y, w, h, r, f, b = ENCRE, e = 2.5) { g.beginPath(); g.roundRect(x, y, w, h, r); g.fillStyle = f; g.fill(); if (b) { g.lineWidth = e; g.strokeStyle = b; g.stroke(); } }
-  function poly(g, p, f, b = ENCRE, e = 2.5) { g.beginPath(); p.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); g.fillStyle = f; g.fill(); if (b) { g.lineWidth = e; g.lineJoin = 'round'; g.strokeStyle = b; g.stroke(); } }
+  function rond(g, x, y, r, f, b, e = 2) { g.beginPath(); g.arc(x, y, r, 0, 7); g.fillStyle = f; g.fill(); if (b) { g.lineWidth = e; g.strokeStyle = b; g.stroke(); } }
+  function rect(g, x, y, w, h, r, f, b = ENCRE, e = 2) { g.beginPath(); g.roundRect(x, y, w, h, r); g.fillStyle = f; g.fill(); if (b) { g.lineWidth = e; g.strokeStyle = b; g.stroke(); } }
+  function poly(g, p, f, b = ENCRE, e = 2) { g.beginPath(); p.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); g.fillStyle = f; g.fill(); if (b) { g.lineWidth = e; g.lineJoin = 'round'; g.strokeStyle = b; g.stroke(); } }
   function trait(g, p, c, e) { g.beginPath(); p.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.lineWidth = e; g.lineCap = g.lineJoin = 'round'; g.strokeStyle = c; g.stroke(); }
   function ombre(g, x, y, w, h) { g.beginPath(); g.ellipse(x, y, w, h, 0, 0, 7); g.fillStyle = 'rgba(0,0,0,.22)'; g.fill(); }
 
   const DECO = {
-    arbre(g) { ombre(g, 0, 12, 13, 5); rect(g, -3, 0, 6, 13, 2, '#8a5a33', null); rond(g, -6, -4, 9, '#4c9a3c'); rond(g, 7, -3, 9, '#4c9a3c'); rond(g, 0, -11, 11, '#5bb148'); },
-    sapin(g) { ombre(g, 0, 12, 12, 4); rect(g, -2.5, 6, 5, 7, 1, '#7a5233', null); poly(g, [[-13, 8], [0, -9], [13, 8]], '#2f7a5f', null); poly(g, [[-10, -2], [0, -19], [10, -2]], '#3b9174', null); poly(g, [[-5, -11], [0, -19], [5, -11]], '#f4fbff', null); },
-    buisson(g) { ombre(g, 0, 6, 12, 4); rond(g, -5, 1, 6, '#56a644'); rond(g, 5, 1, 6, '#56a644'); rond(g, 0, -3, 7, '#66b953'); },
-    fleur(g) { for (const [x, y, c] of [[-7, 2, '#fff'], [4, -5, '#ffd84a'], [7, 5, '#ff9ec2']]) { rond(g, x, y, 3.2, c); rond(g, x, y, 1.3, '#e39a1c'); } },
-    cactus(g) { ombre(g, 0, 12, 10, 4); trait(g, [[0, 11], [0, -13]], '#3d8f55', 8); trait(g, [[0, 2], [-9, 2], [-9, -6]], '#3d8f55', 5.5); trait(g, [[0, -2], [9, -2], [9, -9]], '#3d8f55', 5.5); },
-    rocher(g) { ombre(g, 0, 7, 13, 4); poly(g, [[-12, 7], [-9, -4], [-1, -9], [8, -5], [12, 7]], '#9a97a3', null); poly(g, [[-9, -4], [-1, -9], [2, -1], [-5, 2]], '#b9b6c2', null); },
-    lave(g) { g.beginPath(); g.ellipse(0, 0, 15, 9, .2, 0, 7); g.fillStyle = '#3b2b34'; g.fill(); g.beginPath(); g.ellipse(0, 0, 11, 6, .2, 0, 7); g.fillStyle = '#ff7a2b'; g.fill(); g.beginPath(); g.ellipse(-2, -1, 5, 2.5, .2, 0, 7); g.fillStyle = '#ffd05a'; g.fill(); },
-    mort(g) { ombre(g, 0, 12, 9, 3); trait(g, [[0, 12], [0, -8]], '#2f222a', 4.5); trait(g, [[0, 0], [-8, -9]], '#2f222a', 3); trait(g, [[0, -4], [7, -13]], '#2f222a', 3); },
-    champignon(g) { ombre(g, 0, 8, 8, 3); rect(g, -3, -1, 6, 9, 3, '#f1e6d4', null); g.beginPath(); g.arc(0, 0, 10, Math.PI, 0); g.fillStyle = '#7de0d0'; g.fill(); rond(g, -4, -4, 1.8, '#fff'); rond(g, 4, -5, 1.5, '#fff'); }
+    arbre(g) { ombre(g, 0, 12, 13, 5); rect(g, -3, 0, 6, 13, 2, '#74502f', null); rond(g, -6, -4, 9, '#4d7a37'); rond(g, 7, -3, 9, '#4d7a37'); rond(g, 0, -11, 11, '#5f8f45'); },
+    sapin(g) { ombre(g, 0, 12, 12, 4); rect(g, -2.5, 6, 5, 7, 1, '#6a4a30', null); poly(g, [[-13, 8], [0, -9], [13, 8]], '#33604d', null); poly(g, [[-10, -2], [0, -19], [10, -2]], '#40745e', null); poly(g, [[-5, -11], [0, -19], [5, -11]], '#f2f7f8', null); },
+    buisson(g) { ombre(g, 0, 6, 12, 4); rond(g, -5, 1, 6, '#587f3e'); rond(g, 5, 1, 6, '#587f3e'); rond(g, 0, -3, 7, '#6a944c'); },
+    haie(g) { ombre(g, 0, 7, 17, 4); rect(g, -16, -5, 32, 12, 6, '#587f3e', null); rect(g, -14, -6, 28, 7, 4, '#6a944c', null); },
+    cactus(g) { ombre(g, 0, 12, 10, 4); trait(g, [[0, 11], [0, -13]], '#57834f', 8); trait(g, [[0, 2], [-9, 2], [-9, -6]], '#57834f', 5.5); trait(g, [[0, -2], [9, -2], [9, -9]], '#57834f', 5.5); },
+    rocher(g) { ombre(g, 0, 7, 13, 4); poly(g, [[-12, 7], [-9, -4], [-1, -9], [8, -5], [12, 7]], '#8f8d88', null); poly(g, [[-9, -4], [-1, -9], [2, -1], [-5, 2]], '#adaba5', null); },
+    cratere(g) { g.beginPath(); g.ellipse(0, 0, 14, 9, 0, 0, 7); g.fillStyle = 'rgba(50,40,28,.35)'; g.fill(); g.beginPath(); g.ellipse(0, 1, 9, 5.5, 0, 0, 7); g.fillStyle = 'rgba(35,28,20,.55)'; g.fill(); },
+    baril(g) { ombre(g, 0, 9, 10, 3); rect(g, -7, -9, 14, 18, 3, '#8b4b35', ENCRE, 1.5); trait(g, [[-6, -3], [6, -3]], '#6b3726', 1.5); trait(g, [[-6, 3], [6, 3]], '#6b3726', 1.5); },
+    mort(g) { ombre(g, 0, 12, 9, 3); trait(g, [[0, 12], [0, -8]], '#3a3129', 4.5); trait(g, [[0, 0], [-8, -9]], '#3a3129', 3); trait(g, [[0, -4], [7, -13]], '#3a3129', 3); },
+    ruine(g) { ombre(g, 0, 11, 17, 4); poly(g, [[-15, 11], [-15, -12], [-9, -16], [-5, -8], [1, -11], [4, -2], [10, -4], [15, 4], [15, 11]], '#a5745c', ENCRE, 1.5); rect(g, -11, -5, 6, 8, 0, '#3c3733', null); rect(g, 2, 3, 6, 8, 0, '#3c3733', null); },
+    herisson(g) { ombre(g, 0, 8, 12, 4); for (const p of [[[-10, 8], [10, -10]], [[10, 8], [-10, -10]], [[0, 9], [0, -13]]]) { trait(g, p, ENCRE, 5.5); trait(g, p, '#87796d', 2.8); } }
   };
 
-  function chateau(g) {
-    ombre(g, 0, 25, 38, 9);
-    rect(g, -24, -12, 48, 36, 3, '#c9c5d1'); for (const x of [-20, -7, 6]) rect(g, x, -19, 13, 9, 1, '#c9c5d1');
-    rect(g, -35, -20, 17, 45, 3, '#dedbe5'); rect(g, 18, -20, 17, 45, 3, '#dedbe5');
-    poly(g, [[-38, -19], [-26.5, -39], [-15, -19]], '#3f6fd8'); poly(g, [[15, -19], [26.5, -39], [38, -19]], '#3f6fd8');
-    g.beginPath(); g.moveTo(-9, 24); g.lineTo(-9, 8); g.arc(0, 8, 9, Math.PI, 0); g.lineTo(9, 24); g.closePath(); g.fillStyle = '#6b4526'; g.fill(); g.lineWidth = 2.5; g.strokeStyle = ENCRE; g.stroke();
-    trait(g, [[0, -19], [0, -38]], ENCRE, 2.5); poly(g, [[0, -38], [14, -33], [0, -28]], '#ffc42e', ENCRE, 2);
+  // Le quartier général à défendre.
+  function qg(g) {
+    ombre(g, 0, 23, 42, 10);
+    poly(g, [[-37, 23], [-30, -10], [30, -10], [37, 23]], '#8f9488'); poly(g, [[-30, -10], [-22, -19], [22, -19], [30, -10]], '#aab0a2');
+    rect(g, -25, -2, 17, 6, 1, ENCRE, null); rect(g, 8, -2, 17, 6, 1, ENCRE, null); rect(g, -6, 3, 12, 20, 1, '#4b5340');
+    for (const x of [-38, -26, 16, 28]) rect(g, x, 17, 13, 8, 4, '#cbb583', ENCRE, 1.5); for (const x of [-32, 22]) rect(g, x, 11, 13, 8, 4, '#d8c494', ENCRE, 1.5);
+    trait(g, [[0, -19], [0, -42]], ENCRE, 2.5); poly(g, [[0, -42], [19, -38], [0, -30]], '#3d74b8');
   }
 
   // Petit générateur fixe : le décor d'une carte est toujours le même.
@@ -50,42 +53,64 @@
     g.fillStyle = T.tache;
     for (let k = 0; k < 46; k++) { const [x, y] = m(a() * L, a() * H); g.beginPath(); g.ellipse(x, y, 10 + a() * 26, 6 + a() * 12, 0, 0, 7); g.fill(); }
     for (const [larg, coul] of [[42, T.bord], [35, T.route]]) for (const t of C.traces) trait(g, t.pts.map((p) => m(p[0], p[1])), coul, larg);
-    g.fillStyle = T.bord; g.globalAlpha = .3;
-    for (const t of C.traces) for (let k = 8; k < t.pts.length; k += 7) { const p = m(t.pts[k][0] + (a() - .5) * 24, t.pts[k][1] + (a() - .5) * 24); g.beginPath(); g.arc(p[0], p[1], 1 + a() * 1.8, 0, 7); g.fill(); }
-    g.globalAlpha = 1;
+    // Traces de chenilles sur la route
+    g.save(); g.globalAlpha = .28; g.setLineDash([3, 4]);
+    for (const t of C.traces) for (const s of [-8, 8]) {
+      g.beginPath();
+      for (let k = 1; k < t.pts.length; k += 2) { const [p, q] = [t.pts[k - 1], t.pts[k]], d = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1, [x, y] = m(q[0] - (q[1] - p[1]) / d * s, q[1] + (q[0] - p[0]) / d * s); if (k === 1) g.moveTo(x, y); else g.lineTo(x, y); }
+      g.lineCap = 'butt'; g.lineWidth = 5; g.strokeStyle = T.bord; g.stroke();
+    }
+    g.restore();
     const fins = C.chemins.map((q) => q[q.length - 1]), mis = [];
     for (let k = 0; k < 500 && mis.length < 34; k++) {
       const x = 12 + a() * (L - 24), y = 18 + a() * (H - 34), loin = (q, d) => Math.hypot(q[0] - x, q[1] - y) > d;
-      if (!C.places.every((q) => loin(q, 38)) || !fins.every((q) => loin(q, 58)) || !mis.every((q) => loin(q, 27)) || !C.traces.every((t) => t.pts.every((q) => loin(q, 36)))) continue;
+      if (!C.places.every((q) => loin(q, 40)) || !fins.every((q) => loin(q, 60)) || !mis.every((q) => loin(q, 29)) || !C.traces.every((t) => t.pts.every((q) => loin(q, 37)))) continue;
       mis.push([x, y, T.deco[Math.floor(a() * T.deco.length)]]);
     }
     mis.map(([x, y, d]) => [...m(x, y), d]).sort((p, q) => p[1] - q[1]).forEach(([x, y, d]) => { g.save(); g.translate(x, y); DECO[d](g); g.restore(); });
     for (const p of C.places) {
       const [x, y] = m(p[0], p[1]);
-      g.beginPath(); g.ellipse(x, y + 3, 21, 17, 0, 0, 7); g.fillStyle = 'rgba(0,0,0,.25)'; g.fill();
-      g.beginPath(); g.ellipse(x, y, 21, 17, 0, 0, 7); g.fillStyle = '#b9b2a5'; g.fill(); g.lineWidth = 2.5; g.strokeStyle = '#6d675d'; g.stroke();
-      g.beginPath(); g.ellipse(x, y - 1, 14.5, 11, 0, 0, 7); g.fillStyle = '#cfc9bc'; g.fill();
+      rond(g, x, y + 2, 21, 'rgba(0,0,0,.22)'); rond(g, x, y, 17, '#86765a');
+      for (let k = 0; k < 10; k++) { g.save(); g.translate(x, y); g.rotate(k * Math.PI / 5); rect(g, 12.5, -6, 8, 12, 3.5, k % 2 ? '#d3bf90' : '#c4ae7c', ENCRE, 1.3); g.restore(); }
     }
-    const [x, y] = m(...fins[0]); g.save(); g.translate(x, y); chateau(g); g.restore();
+    const [x, y] = m(...fins[0]); g.save(); g.translate(x, y); qg(g); g.restore();
     return c;
   }
 
-  const visage = (g, y = -12) => { rond(g, 2, y, 1.7, ENCRE); rond(g, 7, y, 1.7, ENCRE); };
+  const GRIS = '#7c858b', SOMBRE = '#59626a', CLAIR = '#9aa4aa';
+  function chenilles(g, l, h) { for (const s of [-1, 1]) { rect(g, -l / 2, s * h / 2 - 4, l, 8, 3, '#3b3d3a'); for (let x = -l / 2 + 4; x < l / 2 - 1; x += 4.5) trait(g, [[x, s * h / 2 - 2.5], [x, s * h / 2 + 2.5]], '#6b6d67', 1.3); } }
   const PERSO = {
-    soldat(g) { ombre(g, 0, 12, 9, 3); rect(g, -7, -5, 14, 16, 5, '#d8433f'); rond(g, 1, -11, 7.5, '#ffd9b0', ENCRE); g.beginPath(); g.arc(1, -12, 8, Math.PI, 0); g.closePath(); g.fillStyle = '#8f99a8'; g.fill(); g.lineWidth = 2; g.strokeStyle = ENCRE; g.stroke(); visage(g, -9.5); trait(g, [[10, 7], [13, -9]], ENCRE, 4.5); trait(g, [[10, 7], [13, -9]], '#eef2f6', 2); },
-    eclaireur(g) { ombre(g, 0, 12, 8, 3); rect(g, -6, -4, 12, 14, 5, '#f08c2a'); rond(g, 1, -9, 7, '#ffd9b0', ENCRE); poly(g, [[-7, -9], [-2, -20], [9, -12]], '#3c8f4d', ENCRE, 2); visage(g, -8); trait(g, [[-7, 0], [-14, -3]], '#f7c98b', 3); trait(g, [[-6, 5], [-13, 5]], '#f7c98b', 3); },
-    chevalier(g) { ombre(g, 0, 13, 11, 3.5); rect(g, -9, -6, 18, 19, 5, '#8d9bb3'); rect(g, -7, -20, 16, 16, 6, '#b8c4d6'); rect(g, -1, -14, 10, 4, 1.5, ENCRE, null); trait(g, [[1, -20], [-4, -27]], '#e0393e', 4); rect(g, 4, -3, 11, 14, 4, '#3f6fd8'); trait(g, [[9.5, 0], [9.5, 8]], '#ffd54a', 2); },
-    ballon(g) { ombre(g, 0, 22, 8, 2.5); trait(g, [[-6, -2], [-4, 9]], ENCRE, 1.5); trait(g, [[6, -2], [4, 9]], ENCRE, 1.5); rect(g, -6, 8, 12, 8, 2, '#a0703f', ENCRE, 2); rond(g, 0, -12, 14, '#9b59d0', ENCRE); g.beginPath(); g.ellipse(0, -12, 5.5, 14, 0, 0, 7); g.fillStyle = '#f3c83d'; g.fill(); g.lineWidth = 1.5; g.stroke(); },
-    geant(g) { ombre(g, 0, 18, 17, 5); rect(g, -15, -11, 30, 29, 10, '#6fa14b'); rect(g, -15, 6, 30, 9, 3, '#7a5233', ENCRE, 2); rond(g, 2, -18, 11, '#84b85d', ENCRE); rond(g, 2, -19, 2, ENCRE); rond(g, 9, -19, 2, ENCRE); trait(g, [[1, -12.5], [9, -12.5]], ENCRE, 2); trait(g, [[16, 8], [22, -16]], ENCRE, 9); trait(g, [[16, 8], [22, -16]], '#a0703f', 5.5); },
-    chef(g) { ombre(g, 0, 22, 21, 6); poly(g, [[-14, -10], [-23, 21], [12, 21], [12, -10]], '#7a1f2e'); rect(g, -15, -13, 31, 34, 9, '#3c3a4c'); rect(g, -9, -3, 20, 5, 2, '#ffc42e', null); rond(g, 3, -23, 12, '#5a566e', ENCRE); rect(g, 0, -26, 14, 5, 2, '#ff5a3c', ENCRE, 1.5); poly(g, [[-8, -31], [-11, -43], [-2, -36], [3, -46], [8, -36], [17, -43], [14, -31]], '#ffc42e', ENCRE, 2); trait(g, [[20, 14], [25, -26]], ENCRE, 6); trait(g, [[20, 14], [25, -26]], '#e8edf4', 3); }
+    fantassin(g) {
+      ombre(g, 0, 12, 9, 3); trait(g, [[-3, 6], [-3, 11]], ENCRE, 4.5); trait(g, [[4, 6], [4, 11]], ENCRE, 4.5);
+      rect(g, -7, -5, 14, 13, 4, SOMBRE); trait(g, [[-6, 3], [6, 3]], '#3a2c20', 2); rond(g, 1, -10, 7, '#f0c9a0', ENCRE);
+      g.beginPath(); g.arc(1, -11, 8.5, Math.PI, 0); g.lineTo(11, -9.5); g.lineTo(-9, -9.5); g.closePath(); g.fillStyle = GRIS; g.fill(); g.lineWidth = 2; g.strokeStyle = ENCRE; g.stroke();
+      rond(g, 3, -7, 1.4, ENCRE); rond(g, 7, -7, 1.4, ENCRE); trait(g, [[-2, 4], [15, -3]], ENCRE, 4); trait(g, [[-4, 5], [5, 1]], '#8a5a30', 3);
+    },
+    moto(g) { // avec side-car
+      rect(g, -9, 5, 20, 9, 4, GRIS); rond(g, 1, 9.5, 3.5, SOMBRE, ENCRE, 1.5); rect(g, -16, -5, 10, 5, 2, '#32332f'); rect(g, 8, -5, 10, 5, 2, '#32332f');
+      rect(g, -9, -6, 19, 7, 3, SOMBRE); trait(g, [[8, -9], [8, 4]], ENCRE, 2.5); rond(g, -1, -2.5, 5.5, CLAIR, ENCRE); rond(g, 1, 9, 3.8, CLAIR, ENCRE);
+    },
+    blinde(g) { for (const x of [-12, 0, 11]) for (const s of [-1, 1]) rect(g, x - 4, s * 10 - 3, 8, 6, 2, '#32332f'); poly(g, [[-18, -9], [12, -9], [20, -5], [20, 5], [12, 9], [-18, 9]], GRIS); poly(g, [[-13, -6], [8, -6], [12, 0], [8, 6], [-13, 6]], CLAIR, SOMBRE, 1.5); trait(g, [[2, 0], [19, 0]], ENCRE, 4); rond(g, -2, 0, 5.5, SOMBRE, ENCRE); },
+    avion(g) { poly(g, [[3, -27], [9, -26], [10, 0], [9, 26], [3, 27], [-3, 0]], GRIS); poly(g, [[-21, -10], [-16, -10], [-14, 0], [-16, 10], [-21, 10]], GRIS); g.beginPath(); g.ellipse(0, 0, 22, 5.5, 0, 0, 7); g.fillStyle = CLAIR; g.fill(); g.lineWidth = 2; g.strokeStyle = ENCRE; g.stroke(); g.beginPath(); g.ellipse(3, 0, 5.5, 3, 0, 0, 7); g.fillStyle = '#bfe3ee'; g.fill(); g.lineWidth = 1.5; g.stroke(); rect(g, 19, -3, 5, 6, 2, '#d9b23c', ENCRE, 1.5); trait(g, [[25, -10], [25, 10]], 'rgba(30,30,30,.45)', 2.5); trait(g, [[3, -18], [8, -18]], '#e6c14a', 3); trait(g, [[3, 18], [8, 18]], '#e6c14a', 3); },
+    char(g) { chenilles(g, 44, 26); rect(g, -20, -10, 40, 20, 3, GRIS); rect(g, -18, -7, 8, 14, 1, SOMBRE, null); trait(g, [[4, 0], [31, 0]], ENCRE, 6.5); trait(g, [[4, 0], [30, 0]], CLAIR, 3); rond(g, 0, 0, 9, CLAIR, ENCRE); rond(g, -2, -2, 3.2, SOMBRE, ENCRE, 1.3); },
+    lourd(g) { chenilles(g, 60, 38); poly(g, [[-28, -15], [22, -15], [30, -9], [30, 9], [22, 15], [-28, 15]], '#5b5f57'); rect(g, -26, -11, 10, 22, 1, '#3d403a', null); trait(g, [[4, 0], [44, 0]], ENCRE, 9); trait(g, [[4, 0], [40, 0]], '#8d9186', 5); rect(g, 38, -6, 8, 12, 2, '#8d9186'); rect(g, -15, -12, 27, 24, 7, '#7b8075'); rond(g, -6, -4, 4.5, '#4b4f47', ENCRE, 1.5); rond(g, 4, 5, 3, '#4b4f47', ENCRE, 1.5); trait(g, [[-12, 8], [-22, 18]], ENCRE, 1.5); rect(g, 13, -12.5, 8, 4, 1, '#c9402f', null); }
   };
+  const TOURNE = { moto: 1, blinde: 1, avion: 1, char: 1, lourd: 1 };
 
-  const BASE = ['#b7b1a6', '#cbd3de', '#8fc3ff', '#ffd25e'];
-  const TOUR = {
-    archers(g, n) { const b = 13 + n; rect(g, -b, -22 - n * 2, b * 2, 30 + n * 2, 3, '#b97b44'); trait(g, [[-b + 3, 4], [b - 3, -18]], '#8a5730', 2.5); trait(g, [[b - 3, 4], [-b + 3, -18]], '#8a5730', 2.5); rect(g, -b - 3, -29 - n * 2, b * 2 + 6, 9, 2, BASE[n]); poly(g, [[-b - 4, -29 - n * 2], [0, -46 - n * 3], [b + 4, -29 - n * 2]], '#2f9a58'); if (n > 1) { trait(g, [[0, -46 - n * 3], [0, -56 - n * 3]], ENCRE, 2); poly(g, [[0, -56 - n * 3], [9, -53 - n * 3], [0, -50 - n * 3]], '#ffc42e', ENCRE, 1.5); } },
-    canon(g, n) { rect(g, -17 - n, -14, 34 + n * 2, 22, 5, '#8b8794'); for (let k = -1; k < 2; k++) rect(g, k * 12 - 5, -20, 10, 8, 2, BASE[n], ENCRE, 2); },
-    givre(g, n) { rect(g, -15, -6, 30, 14, 5, BASE[n]); poly(g, [[-9, -5], [-13, -20], [-5, -27 - n * 2], [0, -5]], '#7fd4f5'); poly(g, [[9, -5], [13, -18], [6, -24 - n * 2], [1, -5]], '#7fd4f5'); poly(g, [[-6, -5], [-7, -30 - n * 2], [0, -43 - n * 4], [7, -30 - n * 2], [6, -5]], '#b6ecff'); trait(g, [[-1, -12], [-1, -33 - n * 2]], '#fff', 2.5); },
-    mage(g, n) { const b = 11 + n; poly(g, [[-b - 4, 8], [-b, -26 - n * 2], [b, -26 - n * 2], [b + 4, 8]], '#7b5bc4'); rect(g, -b - 3, -32 - n * 2, b * 2 + 6, 8, 2, BASE[n]); rect(g, -4, -17, 8, 12, 4, '#ffe28a', ENCRE, 2); rond(g, 0, -42 - n * 3, 8 + n, '#ff77d0', ENCRE); rond(g, -2.5, -45 - n * 3, 2.5, '#fff'); }
+  // Défenses : une base fixe et un canon qui vise. La base change de couleur avec le niveau.
+  const VERT = ['#7d8a55', '#6d7c49', '#5b6a40', '#48563a'];
+  const BASE = {
+    mitrailleuse(g, n) { rond(g, 0, 0, 12.5, VERT[n], ENCRE); rond(g, 0, 0, 6, '#4b5238'); },
+    mortier(g, n) { rect(g, -13, -12, 26, 24, 5, VERT[n]); for (const [x, y] of [[-9, -8], [9, -8], [-9, 8], [9, 8]]) rond(g, x, y, 1.8, ENCRE); },
+    fumigene(g, n) { rect(g, -14, -11, 28, 24, 3, VERT[n]); rect(g, -14, 5, 28, 8, 2, '#8a6b41', ENCRE, 1.5); },
+    antichar(g, n) { for (const s of [-1, 1]) { trait(g, [[0, 0], [-15, s * 12]], ENCRE, 6); trait(g, [[0, 0], [-15, s * 12]], VERT[n], 3); } rond(g, 0, 0, 11, VERT[n], ENCRE); }
+  };
+  const ACIER = '#565b55', ACIER2 = '#7d837a';
+  const CANON = {
+    mitrailleuse(g, n) { const k = [[0], [-3.5, 3.5], [-3.5, 3.5], [-6, 0, 6]][n], l = 22 + n * 2; for (const y of k) { trait(g, [[0, y], [l, y]], ENCRE, 5); trait(g, [[2, y], [l - 1, y]], ACIER2, 2); } rect(g, -8, -6 - n, 15, 12 + n * 2, 3, ACIER); rect(g, 6, -9 - n, 4, 18 + n * 2, 1, VERT[n]); rect(g, -5, 5 + n, 8, 6, 1, '#b8923d', ENCRE, 1.5); },
+    mortier(g, n) { const r = 6 + n; rect(g, -9, -r - 2, 12, r * 2 + 4, 3, VERT[n]); rect(g, -4, -r, 22 + n * 2, r * 2, 3, ACIER); rect(g, 14 + n * 2, -r - 1.5, 6, r * 2 + 3, 2, ACIER2); rond(g, 19 + n * 2, 0, 2.5, ENCRE); },
+    fumigene(g, n) { const l = n > 1 ? [-9, -3, 3, 9] : n ? [-7, 0, 7] : [-5, 5]; for (const y of l) { rect(g, -8, y - 3, 22 + n, 6, 2, ACIER2, ENCRE, 1.5); rond(g, 12 + n, y, 1.8, '#e6e6e0'); } trait(g, [[-2, -11], [-2, 11]], ENCRE, 2.5); },
+    antichar(g, n) { const l = 34 + n * 3; trait(g, [[0, 0], [l, 0]], ENCRE, 7 + n); trait(g, [[0, 0], [l - 1, 0]], ACIER2, 3.5 + n); rect(g, l - 4, -5 - n * .5, 7, 10 + n, 2, ACIER); rect(g, -12, -5, 15, 10, 2, ACIER); rect(g, 3, -13 - n, 5, 26 + n * 2, 2, VERT[n]); }
   };
 
   // Image d'un élément, gardée en mémoire par taille d'écran.
@@ -96,17 +121,17 @@
     return s;
   }
   const regler = (e) => { if (e !== echelle) { echelle = e; memo = new Map(); } };
-  const perso = (t) => image(t, 64, 80, 30, 52, PERSO[t]);
-  const tour = (t, n) => image(t + n, 56, 84, 28, 70, (g) => {
-    ombre(g, 0, 8, 20, 6); TOUR[t](g, n);
-    for (let k = 0; k < n; k++) rond(g, (k - (n - 1) / 2) * 8, 9, 3.2, '#ffc42e', ENCRE, 1.5);
-  });
-  const tube = (n) => image('tube' + n, 60, 30, 18, 15, (g) => { rect(g, -8, -7 - n * .6, 28 + n * 3, 14 + n * 1.2, 5, '#4a4757'); rect(g, 15 + n * 3, -8.5 - n * .6, 7, 17 + n * 1.2, 2, BASE[n], ENCRE, 2); });
-  const poser = (g, s, x, y, miroir) => { if (miroir) { g.save(); g.translate(x, 0); g.scale(-1, 1); g.drawImage(s.c, -s.cx, y - s.cy, s.w, s.h); g.restore(); } else g.drawImage(s.c, x - s.cx, y - s.cy, s.w, s.h); };
+  const perso = (t) => image(t, 100, 72, 48, 36, PERSO[t]);
+  const ombreAvion = () => image('ombre', 100, 72, 48, 36, (g) => { g.globalAlpha = .22; g.filter = 'none'; poly(g, [[3, -27], [9, -26], [10, 0], [9, 26], [3, 27], [-3, 0]], '#000', null); poly(g, [[-22, -9], [22, -3], [22, 3], [-22, 9]], '#000', null); });
+  const base = (t, n) => image('b' + t + n, 56, 56, 28, 28, (g) => { BASE[t](g, n); });
+  const canon = (t, n) => image('c' + t + n, 76, 44, 20, 22, (g) => CANON[t](g, n));
+  const grades = (n) => image('g' + n, 40, 12, 20, 6, (g) => { for (let k = 0; k < n; k++) rond(g, (k - (n - 1) / 2) * 9, 0, 3.4, '#ffc42e', ENCRE, 1.5); });
+  function poser(g, s, x, y, angle, miroir) {
+    if (!angle && !miroir) { g.drawImage(s.c, x - s.cx, y - s.cy, s.w, s.h); return; }
+    g.save(); g.translate(x, y); if (angle) g.rotate(angle); if (miroir) g.scale(-1, 1); g.drawImage(s.c, -s.cx, -s.cy, s.w, s.h); g.restore();
+  }
 
-  // Vignettes pour les boutons et l'accueil.
-  function vignette(c, f, w, h, cx, cy) { const e = c.width / w, g = c.getContext('2d'); g.clearRect(0, 0, c.width, c.height); g.save(); g.scale(e, e); g.translate(cx, cy); f(g); g.restore(); }
-  const vignetteTour = (c, t, n) => vignette(c, (g) => { TOUR[t](g, n); if (t === 'canon') { g.rotate(-.5); g.translate(0, -18); rect(g, -8, -7, 28, 14, 5, '#4a4757'); } }, 64, 64, 32, 52);
+  function vignetteTour(c, t, n) { const g = c.getContext('2d'), e = c.width / 56; g.save(); g.scale(e, e); g.translate(21, 34); BASE[t](g, n); g.rotate(-.6); CANON[t](g, n); g.restore(); }
 
-  global.Dessin = { decor, regler, perso, tour, tube, poser, vignetteTour, ENCRE, TOUR, PERSO, chateau };
+  global.Dessin = { decor, regler, perso, ombreAvion, base, canon, grades, poser, vignetteTour, ENCRE, TOURNE, BASE, CANON, PERSO };
 })(globalThis);
