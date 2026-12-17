@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Rempart</title>
+<meta name="description" content="Construis et améliore tes tours pour arrêter les armées avant le château.">
+<meta name="theme-color" content="#2d2a3d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Rempart">
+<link rel="icon" type="image/png" href="icone-192.png">
+<link rel="apple-touch-icon" href="icone-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <header id="hud">
+    <button type="button" class="rond" id="b-menu" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
+    <div class="pill"><i class="coeur"></i><span class="lu">Vies :</span><b id="h-vies">20</b></div>
+    <div class="pill"><i class="piece"></i><span class="lu">Or :</span><b id="h-or">0</b></div>
+    <div class="pill"><span class="petit">Vague</span><b id="h-vague">0</b></div>
+  </header>
+
+  <main id="scene"><canvas id="c"></canvas><div id="places"></div><div id="toast" role="status"></div></main>
+
+  <footer id="bas">
+    <div id="p-vague" class="panneau">
+      <p id="v-texte"></p>
+      <div class="ligne"><button type="button" class="gros" id="b-lancer"></button><button type="button" id="b-vitesse">×1</button></div>
+    </div>
+    <div id="p-construire" class="panneau" hidden>
+      <div id="tours"></div><button type="button" class="fermer" aria-label="Fermer">✕</button>
+    </div>
+    <div id="p-tour" class="panneau" hidden>
+      <div class="tete"><div><b id="t-nom"></b><span id="t-info"></span></div><button type="button" class="fermer" aria-label="Fermer">✕</button></div>
+      <div class="ligne">
+        <button type="button" class="gros" id="b-ameliorer">Améliorer <i class="piece"></i><span id="t-prix"></span></button>
+        <button type="button" id="b-vendre">Vendre <i class="piece"></i><span id="t-vente"></span></button>
+      </div>
+    </div>
+  </footer>
+</div>
+
+<div class="overlay" id="ov-titre">
+  <div class="carte">
+    <img src="icone-192.png" alt="" width="84" height="84">
+    <h1>Rempart</h1>
+    <p class="accroche">Des armées marchent sur ton château. Arrête-les !</p>
+    <button type="button" class="gros" id="b-continuer" hidden></button>
+    <div id="cartes"></div>
+    <button type="button" class="bascule" id="b-sons"><span>Sons</span><i></i></button>
+    <details class="aide">
+      <summary>Comment jouer ?</summary>
+      <ul>
+        <li><b>Touche un emplacement +</b> au bord du chemin et choisis une tour.</li>
+        <li><b>Touche une tour</b> pour l'améliorer (3 fois) ou la vendre. Chaque ennemi battu rapporte de l'or.</li>
+        <li>Un ennemi qui atteint le château te coûte des vies : 1 pour un soldat, 3 pour un géant, 10 pour un chef de guerre. À 0, c'est perdu.</li>
+        <li><b>Archers</b> : rapides, touchent tout. <b>Canon</b> : frappe un groupe, mais pas les ballons. <b>Givre</b> : ralentit. <b>Mage</b> : traverse les armures des chevaliers.</li>
+        <li>Tu peux lancer la vague suivante avant la fin de la première : c'est plus risqué, mais ça rapporte 20 pièces.</li>
+      </ul>
+    </details>
+    <a class="tous" href="../">← Tous les jeux</a>
+  </div>
+</div>
+
+<div class="overlay" id="ov-pause">
+  <div class="carte">
+    <h2>Pause</h2>
+    <button type="button" class="gros" id="b-reprendre">Reprendre</button>
+    <button type="button" class="simple" id="b-recommencer">Recommencer la carte</button>
+    <button type="button" class="simple" id="b-cartes">Choisir une carte</button>
+    <button type="button" class="bascule" id="b-sons2"><span>Sons</span><i></i></button>
+  </div>
+</div>
+
+<div class="overlay" id="ov-fin">
+  <div class="carte">
+    <h2 id="f-titre"></h2>
+    <div class="et grand" id="f-etoiles" aria-hidden="true"></div>
+    <p class="accroche" id="f-texte"></p>
+    <button type="button" class="gros" id="b-suivante">Carte suivante</button>
+    <button type="button" class="simple" id="b-rejouer">Rejouer cette carte</button>
+    <button type="button" class="simple" id="b-cartes2">Choisir une carte</button>
+  </div>
+</div>
+
+<script src="coeur.js"></script>
+<script src="dessin.js"></script>
+<script src="jeu.js"></script>
+</body>
+</html>

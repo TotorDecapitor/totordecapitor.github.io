@@ -84,7 +84,10 @@ const JEUX = [
     score: () => grilles("demineur.scores") },
   { nom: "Sudoku", lien: "sudoku/", icone: "sudoku/icone-512.png",
     texte: "Remplis la grille avec les chiffres de 1 à 9.",
-    score: () => grilles("sudoku.scores") }
+    score: () => grilles("sudoku.scores") },
+  { nom: "Rempart", lien: "rempart/", icone: "rempart/icone-512.png",
+    texte: "Construis des tours et arrête les armées.",
+    score: () => { const n = (lire("rempart.etoiles") || []).reduce((t, x) => t + (x || 0), 0); return n ? pluriel(n, "étoile") : ""; } }
 ];
 
 const lire = cle => { try { return JSON.parse(localStorage.getItem(cle)); } catch { return null; } };
