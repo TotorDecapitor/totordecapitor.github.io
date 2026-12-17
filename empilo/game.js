@@ -168,6 +168,7 @@
     reset() { this.step = 0; },
     tick() {
       const c = A.ctx; const spb = 60 / this.bpm / 4;
+      if (this.next < c.currentTime) this.next = c.currentTime + 0.02; // après un blocage, on ne rejoue pas les notes en retard
       while (this.next < c.currentTime + 0.12) { this.play(this.step, this.next, spb); this.next += spb; this.step++; }
     },
     play(step, t, spb) {
@@ -526,6 +527,7 @@
   const boardC = $('#board'), holdC = $('#hold'), nextC = $('#next');
   const bctx = boardC.getContext('2d'), hctx = holdC.getContext('2d'), nctx = nextC.getContext('2d');
   let CS = 30, DPR = 1;
+  let sale = true; // le plateau doit être redessiné même si le jeu est arrêté
   const spriteCache = new Map();
 
   function rgb(hex) { const n = parseInt(hex.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; }
@@ -561,10 +563,10 @@
     spriteCache.set(key, s);
     return s;
   }
-  function drawBlock(ctx, x, y, color, size, alpha = 1) {
+  function drawBlock(ctx, x, y, color, size, alpha = 1, base = size) {
     if (alpha <= 0) return;
     ctx.globalAlpha = alpha;
-    ctx.drawImage(sprite(color, size), x, y, size, size);
+    ctx.drawImage(sprite(color, base), x, y, size, size);
     ctx.globalAlpha = 1;
   }
 
@@ -607,7 +609,7 @@
             const p = 1 - clr.t / CLEAR_MS;
             const s = CS * (1 - p * p);
             const off = (CS - s) / 2;
-            drawBlock(ctx, px + off, py + off, COLORS[t], s, 1);
+            drawBlock(ctx, px + off, py + off, COLORS[t], s, 1, CS); // base CS : ne pas créer une image par taille
             ctx.fillStyle = `rgba(255,255,255,${0.85 * (1 - p)})`;
             ctx.fillRect(px + off, py + off, s, s);
           } else {
@@ -681,9 +683,7 @@
         ctx.font = `${fs}px "Russo One", Inter, sans-serif`;
         ctx.lineWidth = Math.max(3, fs * 0.16); ctx.strokeStyle = 'rgba(0,0,0,.75)'; ctx.lineJoin = 'round';
         ctx.strokeText(l.t, W / 2, y);
-        ctx.shadowColor = l.c; ctx.shadowBlur = fs * 0.5;
         ctx.fillStyle = l.c; ctx.fillText(l.t, W / 2, y);
-        ctx.shadowBlur = 0;
         y += fs * 1.12;
       }
       ctx.globalAlpha = 1;
@@ -703,8 +703,11 @@
     const ox = x + (w - bw * cs) / 2, oy = y + (h - bh * cs) / 2;
     for (const [cx, cy] of cells) drawBlock(ctx, ox + (cx - minX) * cs, oy + (cy - minY) * cs, COLORS[t], cs, alpha);
   }
-  let sideW = 100, holdH = 60, nextSlots = [];
+  let sideW = 100, holdH = 60, nextSlots = [], sideKey = null;
   function renderSide() {
+    const key = G ? G.hold + '|' + G.holdUsed + '|' + G.queue.slice(0, 5) : '';
+    if (key === sideKey) return; // rien n'a changé
+    sideKey = key;
     hctx.setTransform(DPR, 0, 0, DPR, 0, 0); hctx.clearRect(0, 0, sideW, holdH);
     if (G && G.hold) drawPiece(hctx, G.hold, 0, 0, sideW, holdH, CS * 0.8, G.holdUsed ? 0.3 : 1);
     nctx.setTransform(DPR, 0, 0, DPR, 0, 0); nctx.clearRect(0, 0, nextC.width, nextC.height);
@@ -745,7 +748,7 @@
   //  Mise en page
   // ================================================================
   function layout() {
-    DPR = Math.min(window.devicePixelRatio || 1, 3);
+    DPR = Math.min(window.devicePixelRatio || 1, 2); // au-delà de 2, plus lent sans différence visible
     const vw = window.innerWidth, vh = window.visualViewport ? window.visualViewport.height : window.innerHeight;
     const header = document.querySelector('header').offsetHeight;
     const bar = document.querySelector('#touchbar');
@@ -774,7 +777,7 @@
     if (nh < y) { const k = nh / y; nextSlots.forEach((s) => { s.y *= k; s.h *= k; }); }
     nextC.style.width = sideW + 'px'; nextC.style.height = nh + 'px';
     nextC.width = sideW * DPR; nextC.height = nh * DPR;
-    spriteCache.clear();
+    spriteCache.clear(); sideKey = null; sale = true;
     for (const k in statCache) delete statCache[k];
   }
 
@@ -827,7 +830,7 @@
     if (e.pointerType === 'mouse' && e.button !== 0) return;
     if (state !== 'play' && state !== 'countdown') return;
     A.init();
-    tp = { id: e.pointerId, x0: e.clientX, y0: e.clientY, lx: e.clientX, ly: e.clientY, t0: performance.now(), axis: null, hist: [], dropped: 0 };
+    tp = { id: e.pointerId, x0: e.clientX, y0: e.clientY, lx: e.clientX, ly: e.clientY, t0: performance.now(), axis: null, hist: [], dropped: 0, piece: G.pieces };
     tp.hist.push({ x: e.clientX, y: e.clientY, t: tp.t0 });
     try { stage.setPointerCapture(e.pointerId); } catch { /* */ }
   });
@@ -847,7 +850,7 @@
       while (dx <= -thr) { move(-1); tp.lx -= thr; dx += thr; }
     } else if (tp.axis === 'v') {
       let dy = e.clientY - tp.ly;
-      while (dy >= thr) { softStep(); tp.ly += thr; dy -= thr; tp.dropped++; }
+      while (dy >= thr) { if (G.pieces === tp.piece) softStep(); tp.ly += thr; dy -= thr; tp.dropped++; }
       if (e.clientY < tp.ly) tp.ly = e.clientY; // remonter puis redescendre relance la descente
     }
   });
@@ -868,7 +871,7 @@
         rotate(e.clientX < r.left + r.width / 3 ? -1 : 1);
       } else if (tp.axis === 'v') {
         const quick = dur < 300;
-        if (totY > CS * 1.2 && (vy > 0.6 || (quick && totY > CS * 2))) hardDrop();
+        if (totY > CS * 1.2 && (vy > 0.6 || (quick && totY > CS * 2))) { if (G.pieces === tp.piece) hardDrop(); }
         else if (totY < -CS * 1.2 && (vy < -0.5 || quick)) doHold();
       }
     }
@@ -975,7 +978,7 @@
   function toggleMusic() { A.init(); settings.music = !settings.music; saveSettings(); A.setVol(); syncSoundBtns(); }
   $('#btn-music').addEventListener('click', toggleMusic);
   $('#btn-sfx').addEventListener('click', () => { A.init(); settings.sfx = !settings.sfx; saveSettings(); A.setVol(); syncSoundBtns(); });
-  document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); else sale = true; });
   window.addEventListener('blur', () => pause());
   window.addEventListener('resize', layout);
   if (window.visualViewport) window.visualViewport.addEventListener('resize', layout);
@@ -991,8 +994,10 @@
   let last = performance.now();
   function frame(now) {
     const dt = Math.min(50, now - last); last = now;
-    update(dt);
-    render(now);
+    // Menu, pause ou écran de fin : rien ne bouge, on ne redessine pas (batterie et fluidité).
+    const actif = state === 'play' || state === 'countdown' || (state === 'over' && G.overT < 2500);
+    if (actif) update(dt);
+    if (actif || sale) { sale = false; render(now); }
     requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);

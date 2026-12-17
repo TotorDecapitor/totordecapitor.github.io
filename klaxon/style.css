@@ -108,7 +108,7 @@ svg { fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round
 /* Écrans */
 .overlay {
   position: fixed; inset: 0; z-index: 10; display: none; place-items: center; padding: 16px;
-  background: rgba(40, 70, 40, .38); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  background: rgba(30, 55, 30, .6);
 }
 .overlay.show { display: grid; animation: fade .25s ease-out; }
 @keyframes fade { from { opacity: 0; } }

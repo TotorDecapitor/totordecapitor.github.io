@@ -142,6 +142,7 @@
     stop() { this.on = false; clearInterval(this.timer); },
     tick() {
       const dur = 60 / 108 / 2;
+      if (this.t < A.ctx.currentTime) this.t = A.ctx.currentTime + 0.02; // après un blocage, on ne rejoue pas les notes en retard
       while (this.t < A.ctx.currentTime + 0.15) { this.jouer(this.pas, this.t, dur); this.t += dur; this.pas++; }
     },
     jouer(p, t, dur) {
@@ -239,6 +240,7 @@
   const scene = $('#scene'), cv = $('#c'), ctx = cv.getContext('2d');
   const decor = document.createElement('canvas'), dctx = decor.getContext('2d');
   let DPR = 1, CW = 1, CH = 1, u = 30, ox = 0, oy = 0;
+  let sale = true, tFin = 0; // sale : à redessiner même si le jeu est arrêté ; tFin : temps écoulé depuis la fin
   const X = (x) => ox + x * u, Y = (y) => oy + y * u;
 
   function demarrer(n) {
@@ -725,7 +727,7 @@
   // ================================================================
   function layout() {
     const r = scene.getBoundingClientRect();
-    DPR = Math.min(window.devicePixelRatio || 1, 3);
+    DPR = Math.min(window.devicePixelRatio || 1, 2); // au-delà de 2, plus lent sans différence visible
     CW = Math.max(1, r.width); CH = Math.max(1, r.height);
     cv.width = Math.round(CW * DPR); cv.height = Math.round(CH * DPR);
     if (!J) return;
@@ -739,6 +741,7 @@
   }
 
   function dessinerDecor() {
+    sale = true;
     if (!J) return;
     decor.width = cv.width; decor.height = cv.height;
     const c = dctx, g = J.g, C = J.C, R = J.R;
@@ -868,8 +871,9 @@
 
   // ------- sprites
   const sprites = new Map(), spritesP = new Map();
-  function spriteV(len, coul, myst) {
-    const key = len + '|' + coul + '|' + (myst ? 1 : 0);
+  function spriteV(V, garee) {
+    const len = V.len, coul = COUL[V.couleur], myst = V.mystere;
+    const key = len + '|' + coul + '|' + (myst ? 1 : 0) + '|' + (garee ? V.montes : 'f');
     let s = sprites.get(key);
     if (s) return s;
     const pad = 0.1 * u, w = VL * u, h = (len - 0.2) * u;
@@ -918,6 +922,9 @@
     c.fillStyle = '#ff5b5b';
     rr(c, 0.07 * u, h - 0.09 * u, 0.15 * u, 0.06 * u, 0.03 * u); c.fill();
     rr(c, w - 0.22 * u, h - 0.09 * u, 0.15 * u, 0.06 * u, 0.03 * u); c.fill();
+    // flèche (parking) ou sièges (place) : dessinés une fois, pas à chaque image
+    c.translate(w / 2, h / 2);
+    if (garee) sieges(c, V); else fleche(c, V);
     s = { cv: cvs, w: cw, h: ch };
     sprites.set(key, s);
     return s;
@@ -981,7 +988,7 @@
     }
   }
   function dessinerVehicule(V) {
-    const sp = spriteV(V.len, COUL[V.couleur], V.mystere);
+    const sp = spriteV(V, V.etat !== 'parking' && V.etat !== 'heurt');
     let s = 1, lift = 0;
     if (V.etat === 'route') s = lerp(1, echelleBaie(V), clamp((V.d - (V.ch.len - 1.8)) / 1.8, 0, 1));
     else if (V.etat === 'gare' || V.etat === 'sortie' || V.etat === 'fuite') s = echelleBaie(V);
@@ -1000,7 +1007,6 @@
     ctx.save();
     ctx.translate(X(x) + jx, Y(y) + jy); ctx.rotate(a); ctx.scale(sc * (1 + 0.05 * rb), sc * (1 - 0.06 * rb));
     ctx.drawImage(sp.cv, -sp.w / 2, -sp.h / 2, sp.w, sp.h);
-    if (V.etat === 'parking' || V.etat === 'heurt') fleche(ctx, V); else sieges(ctx, V);
     if (V.mystere) {
       // le point d'interrogation reste toujours à l'endroit
       ctx.translate(0, (V.len >= 3 ? 0.55 : 0.34) * u); ctx.rotate(-a);
@@ -1189,7 +1195,7 @@
     const v = J.veh.find((V) => V.etat === 'parking' && V.couleur === c && !premierBloqueur(V));
     return v ? v.id : null;
   }
-  function cacherEcrans() { document.querySelectorAll('.overlay').forEach((o) => o.classList.remove('show')); }
+  function cacherEcrans() { sale = true; document.querySelectorAll('.overlay').forEach((o) => o.classList.remove('show')); }
   function montrer(id) { cacherEcrans(); $(id).classList.add('show'); }
 
   function lancerNiveau(n) {
@@ -1253,7 +1259,7 @@
   });
   document.addEventListener('contextmenu', (e) => e.preventDefault());
   document.addEventListener('gesturestart', (e) => e.preventDefault());
-  document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); else sale = true; });
   window.addEventListener('keydown', (e) => {
     if (e.code === 'Escape' || e.code === 'KeyP') { if (etat === 'pause') reprendre(); else pause(); }
     else if (e.code === 'Enter') {
@@ -1262,7 +1268,12 @@
     }
   });
   let resizeT = null;
-  function surResize() { clearTimeout(resizeT); resizeT = setTimeout(layout, 60); }
+  function surResize() { clearTimeout(resizeT); resizeT = setTimeout(reajuster, 60); }
+  function reajuster() {
+    if (J && !J.premierCoup && J.veh.every((V) => V.etat === 'parking' || V.etat === 'heurt')) { calculerQ(); J.g = construireGeo(); }
+    layout();
+    if (J) for (const V of J.veh) { if (V.etat === 'parking') V.pos = centreParking(V); }
+  }
   window.addEventListener('resize', surResize);
   if (window.visualViewport) window.visualViewport.addEventListener('resize', surResize);
 
@@ -1271,13 +1282,17 @@
   // ================================================================
   demarrer(sav.niveau);
   majBascules();
-  if (document.fonts && document.fonts.load) document.fonts.load('700 20px Fredoka').then(() => { sprites.clear(); dessinerDecor(); }).catch(() => {});
+  // La police arrive après le premier affichage : on redessine le décor à ce moment-là
+  if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', () => dessinerDecor());
   let last = performance.now();
   function frame(now) {
     const dt = Math.min(0.05, (now - last) / 1000) * vitesse;
     last = now;
-    update(dt);
-    draw();
+    // Menu, pause ou fin : rien ne bouge, on ne redessine pas (batterie et fluidité).
+    tFin = etat === 'gagne' || etat === 'perdu' ? tFin + dt : 0;
+    const actif = etat === 'jeu' || (tFin > 0 && tFin < 4.5);
+    if (actif) update(dt);
+    if (actif || sale) { sale = false; draw(); }
     requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);

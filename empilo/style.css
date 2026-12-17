@@ -23,10 +23,7 @@ body::before {
     radial-gradient(40% 35% at 20% 25%, color-mix(in srgb, var(--glow) 22%, transparent), transparent 70%),
     radial-gradient(35% 30% at 80% 75%, rgba(46, 230, 245, .13), transparent 70%),
     radial-gradient(30% 30% at 70% 15%, rgba(255, 79, 109, .09), transparent 70%);
-  animation: drift 24s ease-in-out infinite alternate;
-  transition: background 1s;
 }
-@keyframes drift { to { transform: translate(4%, -3%) rotate(6deg); } }
 button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulation; }
 
 #app {
@@ -90,7 +87,7 @@ aside { width: var(--side); display: flex; flex-direction: column; gap: 10px; }
 /* Overlays */
 .overlay {
   position: fixed; inset: 0; z-index: 10; display: none; place-items: center; padding: 16px;
-  background: rgba(5, 6, 12, .72); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  background: rgba(5, 6, 12, .86);
 }
 .overlay.show { display: grid; animation: fade .25s ease-out; }
 @keyframes fade { from { opacity: 0; } }
