@@ -93,7 +93,10 @@ const JEUX = [
     score: () => { const n = lire("comptoir.niveau"); return n > 1 ? "Niveau " + n : ""; } },
   { nom: "Croquis", lien: "croquis/", icone: "croquis/icone-512.png",
     texte: "Dessine à l’Apple Pencil : crayon, encre, aquarelle, calques.",
-    score: () => { const n = lire("croquis.nombre"); return n ? pluriel(n, "dessin") : ""; } }
+    score: () => { const n = lire("croquis.nombre"); return n ? pluriel(n, "dessin") : ""; } },
+  { nom: "Cuistot", lien: "cuistot/", icone: "cuistot/icone-512.png",
+    texte: "Cuis, monte les burgers et sers les clients à temps.",
+    score: () => { const n = (lire("cuistot.etoiles") || []).reduce((t, x) => t + (+x || 0), 0); return n ? pluriel(n, "étoile") : ""; } }
 ];
 
 const lire = cle => { try { return JSON.parse(localStorage.getItem(cle)); } catch { return null; } };
