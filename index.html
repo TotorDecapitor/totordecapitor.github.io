@@ -90,7 +90,10 @@ const JEUX = [
     score: () => { const n = (lire("rempart.etoiles") || []).flat().reduce((t, x) => t + (x || 0), 0); return n ? pluriel(n, "étoile") : ""; } },
   { nom: "Comptoir", lien: "comptoir/", icone: "comptoir/icone-512.png",
     texte: "Sers les sushis aux clients avant que le plateau déborde.",
-    score: () => { const n = lire("comptoir.niveau"); return n > 1 ? "Niveau " + n : ""; } }
+    score: () => { const n = lire("comptoir.niveau"); return n > 1 ? "Niveau " + n : ""; } },
+  { nom: "Croquis", lien: "croquis/", icone: "croquis/icone-512.png",
+    texte: "Dessine à l’Apple Pencil : crayon, encre, aquarelle, calques.",
+    score: () => { const n = lire("croquis.nombre"); return n ? pluriel(n, "dessin") : ""; } }
 ];
 
 const lire = cle => { try { return JSON.parse(localStorage.getItem(cle)); } catch { return null; } };
