@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Cuistot</title>
+<meta name="description" content="Cuis, monte les burgers et sers les clients avant qu'ils s'impatientent.">
+<meta name="theme-color" content="#2f4a6b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Cuistot">
+<link rel="icon" type="image/png" href="icone-192.png">
+<link rel="apple-touch-icon" href="icone-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <header id="hud">
+    <button type="button" class="rond" id="b-menu" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M9 6v12M15 6v12"/></svg></button>
+    <div class="pill" id="h-niveau">Niv. <b>1</b></div>
+    <div class="pill" id="h-argent"><i id="h-barre"></i><i class="cran" id="cran1"></i><i class="cran" id="cran2"></i><i class="cran" id="cran3"></i><span><i class="piece"></i><b id="h-n">0</b></span></div>
+    <div class="pill" id="h-clients" aria-label="Clients restants"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-5 4-8 8-8s8 3 8 8"/></svg><b id="h-c">0</b></div>
+  </header>
+
+  <section id="salle" aria-label="Clients"><div id="places"></div><p id="conseil" role="status"></p></section>
+  <section id="comptoir" aria-label="Assiettes"><div id="plats"></div></section>
+  <main id="cuisine" aria-label="Cuisine">
+    <div id="grill" aria-label="Grill"></div>
+    <div id="boites">
+      <button type="button" class="boite" id="b-steak"><span class="ic" id="ic-steak"></span><span>Steak</span></button>
+      <button type="button" class="boite" data-g="0"><span class="ic" id="ic-g0"></span><span>Fromage</span></button>
+      <button type="button" class="boite" data-g="1"><span class="ic" id="ic-g1"></span><span>Salade</span></button>
+      <button type="button" class="boite" data-g="2"><span class="ic" id="ic-g2"></span><span>Tomate</span></button>
+    </div>
+    <div id="bas">
+      <button type="button" id="friteuse" aria-label="Friteuse"></button>
+      <div id="verres"></div>
+    </div>
+  </main>
+  <div id="vol" aria-hidden="true"></div>
+</div>
+<div id="tourne" role="alert"><div>📱 Tourne ton téléphone en hauteur pour jouer.</div></div>
+
+<div class="overlay" id="ov-titre">
+  <div class="carte">
+    <img src="icone-192.png" alt="" width="84" height="84">
+    <h1>Cuistot</h1>
+    <p class="accroche">Cuis, monte les burgers et sers les clients avant qu'ils s'impatientent.</p>
+    <button type="button" class="gros" id="b-niveaux">Jouer</button>
+    <button type="button" class="simple" id="b-boutique"><i class="piece"></i> Améliorer le restaurant <b id="t-banque"></b></button>
+    <button type="button" class="bascule" id="b-sons"><span>Sons</span><i></i></button>
+    <details class="aide">
+      <summary>Comment jouer ?</summary>
+      <ul>
+        <li>Touche la boîte de <b>steaks</b> : un steak se met sur le grill. Quand il est cuit, <b>touche-le</b> pour le poser sur une assiette.</li>
+        <li>Touche <b>fromage, salade ou tomate</b> pour les ajouter : ils vont sur la première assiette qui n'en a pas.</li>
+        <li>Touche une <b>assiette</b> pour donner le burger au client qui le veut.</li>
+        <li>La <b>friteuse</b> fait 3 portions d'un coup. Les <b>boissons</b> se remplissent toutes seules.</li>
+        <li>Ne laisse pas brûler les steaks ! Une assiette ratée se jette avec la petite croix.</li>
+        <li>Plus tu sers vite, plus le <b>pourboire</b> est gros. Avec tes pièces, améliore le restaurant.</li>
+      </ul>
+    </details>
+    <a class="tous" href="../">← Tous les jeux</a>
+  </div>
+</div>
+
+<div class="overlay" id="ov-niveaux">
+  <div class="carte">
+    <h2>Niveaux</h2>
+    <p class="petit" id="t-etoiles"></p>
+    <div id="niveaux"></div>
+    <button type="button" class="simple" id="b-retour1">← Retour</button>
+  </div>
+</div>
+
+<div class="overlay" id="ov-boutique">
+  <div class="carte">
+    <h2>Améliorer le restaurant</h2>
+    <p class="petit">Tu as <i class="piece"></i> <b id="t-banque2"></b></p>
+    <div id="amelios"></div>
+    <button type="button" class="simple" id="b-retour2">← Retour</button>
+  </div>
+</div>
+
+<div class="overlay" id="ov-pause">
+  <div class="carte">
+    <h2>Pause</h2>
+    <button type="button" class="gros" id="b-continuer">Continuer</button>
+    <button type="button" class="simple" id="b-recommencer">Recommencer le niveau</button>
+    <button type="button" class="simple" id="b-quitter">Quitter le niveau</button>
+  </div>
+</div>
+
+<div class="overlay" id="ov-fin">
+  <div class="carte">
+    <div id="f-etoiles" aria-hidden="true"></div>
+    <h2 id="f-titre"></h2>
+    <p id="f-texte"></p>
+    <button type="button" class="gros" id="b-suivant">Niveau suivant</button>
+    <button type="button" class="simple" id="b-rejouer">Rejouer</button>
+    <button type="button" class="simple" id="b-niveaux2">Niveaux et améliorations</button>
+  </div>
+</div>
+
+<script src="coeur.js"></script>
+<script src="jeu.js"></script>
+</body>
+</html>
