@@ -87,7 +87,10 @@ const JEUX = [
     score: () => grilles("sudoku.scores") },
   { nom: "Rempart", lien: "rempart/", icone: "rempart/icone-512.png",
     texte: "Place tes défenses et arrête chars, avions et soldats.",
-    score: () => { const n = (lire("rempart.etoiles") || []).flat().reduce((t, x) => t + (x || 0), 0); return n ? pluriel(n, "étoile") : ""; } }
+    score: () => { const n = (lire("rempart.etoiles") || []).flat().reduce((t, x) => t + (x || 0), 0); return n ? pluriel(n, "étoile") : ""; } },
+  { nom: "Comptoir", lien: "comptoir/", icone: "comptoir/icone-512.png",
+    texte: "Sers les sushis aux clients avant que le plateau déborde.",
+    score: () => { const n = lire("comptoir.niveau"); return n > 1 ? "Niveau " + n : ""; } }
 ];
 
 const lire = cle => { try { return JSON.parse(localStorage.getItem(cle)); } catch { return null; } };

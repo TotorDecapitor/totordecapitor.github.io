@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Comptoir</title>
+<meta name="description" content="Sers les sushis aux clients avant que le plateau déborde.">
+<meta name="theme-color" content="#4a2c22">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Comptoir">
+<link rel="icon" type="image/png" href="icone-192.png">
+<link rel="apple-touch-icon" href="icone-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg id="defs" aria-hidden="true" width="0" height="0"></svg>
+<div id="app">
+  <header id="hud">
+    <button type="button" class="rond" id="b-menu" aria-label="Menu et pause"><svg viewBox="0 0 24 24"><path d="M5 7h14M5 12h14M5 17h14"/></svg></button>
+    <div class="pill" id="h-niveau">Niveau <b>1</b></div>
+    <div class="pill" id="h-servis"><i id="h-barre"></i><span><b id="h-n">0</b>/<span id="h-total">0</span></span></div>
+    <button type="button" class="rond" id="b-annuler" aria-label="Annuler le dernier coup"><svg viewBox="0 0 24 24"><path d="M9 7L4.5 11.5 9 16M5 11.5h9a5 5 0 0 1 0 10h-2"/></svg><b id="h-annuler">3</b></button>
+  </header>
+
+  <section id="comptoir" aria-label="Clients"><div id="places"></div></section>
+  <section id="zone-plateau"><div id="plateau" aria-label="Plateau d'attente"></div><span id="plateau-info"></span></section>
+
+  <main id="colonnes" aria-label="Colonnes de sushis"></main>
+
+  <footer id="fin" hidden>
+    <div role="status"><b id="f-titre"></b><span id="f-texte"></span></div>
+    <div class="boutons"><button type="button" id="b-fin-annuler">Annuler</button><button type="button" class="gros" id="b-fin">Rejouer</button></div>
+  </footer>
+  <div id="vol" aria-hidden="true"></div>
+</div>
+
+<div class="overlay" id="ov-titre">
+  <div class="carte">
+    <img src="icone-192.png" alt="" width="84" height="84">
+    <h1>Comptoir</h1>
+    <p class="accroche">Sers les sushis aux clients avant que le plateau déborde.</p>
+    <button type="button" class="gros" id="b-jouer">Jouer</button>
+    <button type="button" class="simple" id="b-recommencer" hidden>Recommencer ce niveau</button>
+    <button type="button" class="bascule" id="b-sons"><span>Sons</span><i></i></button>
+    <details class="aide">
+      <summary>Comment jouer ?</summary>
+      <ul>
+        <li>Chaque client montre ce qu'il veut et <b>combien</b> il en veut.</li>
+        <li><b>Touche une colonne</b> : tous les sushis identiques du haut partent ensemble vers les clients qui les attendent.</li>
+        <li>Ce que personne n'attend va sur le <b>plateau</b>. Ils seront servis plus tard, dès qu'un client en voudra.</li>
+        <li>Si le plateau <b>déborde</b>, c'est perdu. Regarde bien avant de toucher !</li>
+        <li>Tu as <b>3 retours en arrière</b> par niveau. Tous les niveaux peuvent être gagnés.</li>
+      </ul>
+    </details>
+    <a class="tous" href="../">← Tous les jeux</a>
+  </div>
+</div>
+
+<script src="coeur.js"></script>
+<script src="jeu.js"></script>
+</body>
+</html>
