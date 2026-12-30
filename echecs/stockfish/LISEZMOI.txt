@@ -1,0 +1,4 @@
+Stockfish.js 19.0.2, version « lite single-threaded », copiée telle quelle depuis le paquet npm « stockfish ».
+Licence GPL v3 : voir Copying.txt. Code source : https://github.com/nmrugg/stockfish.js (étiquette v19.0.2)
+Pièces (../pieces.css) : dessins de Colin M. L. Burnett, licences GPL v2+ / BSD / CC BY-SA 3.0.
+Règles (../regles.js) : chess.js 1.4.0, licence BSD-2-Clause, en tête du fichier.

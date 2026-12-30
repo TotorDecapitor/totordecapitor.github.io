@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Échecs</title>
+<meta name="description" content="Joue contre un grand maître qui t’explique tes bons et tes mauvais coups.">
+<meta name="theme-color" content="#1f4a43">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Échecs">
+<link rel="icon" type="image/png" href="icone-192.png">
+<link rel="apple-touch-icon" href="icone-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="pieces.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <header id="hud">
+    <button type="button" class="rond" id="b-menu" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M5 7h14M5 12h14M5 17h14"/></svg></button>
+    <div class="pill"><i id="h-pense" aria-hidden="true"></i><b id="h-etat" role="status"></b></div>
+    <button type="button" class="rond son" id="b-sons-jeu" aria-label="Sons"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5V5.5L7.5 9.5z"/><path class="onde" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/><path class="croix" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
+  </header>
+
+  <main id="scene">
+    <div id="plateau">
+      <div id="cases" role="group" aria-label="Échiquier"></div>
+      <svg id="fleches" viewBox="0 0 8 8" aria-hidden="true"><defs>
+        <marker id="pt-vert" viewBox="0 0 4 4" refX="2" refY="2" markerWidth="2.6" markerHeight="2.6" orient="auto"><path d="M0 0L4 2L0 4z" fill="#1f8a4c"/></marker>
+        <marker id="pt-rouge" viewBox="0 0 4 4" refX="2" refY="2" markerWidth="2.6" markerHeight="2.6" orient="auto"><path d="M0 0L4 2L0 4z" fill="#c2182b"/></marker>
+      </defs><g id="traits"></g></svg>
+      <div id="promo" hidden role="group" aria-label="Choisis la pièce"></div>
+    </div>
+  </main>
+
+  <footer id="bas">
+    <section id="carte" aria-live="polite"></section>
+    <nav id="coups" aria-label="Coups joués"></nav>
+    <div id="outils">
+      <button type="button" id="b-avant"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Coup avant</button>
+      <button type="button" id="b-apres"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>Coup après</button>
+      <button type="button" id="b-reprendre"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5L4 9l4 4M4 9h10a5.5 5.5 0 0 1 0 11h-4"/></svg><span>Reprendre</span></button>
+      <button type="button" id="b-indice"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M8.5 14.5a6 6 0 1 1 7 0c-.5.5-.5 1-.5 1.5H9c0-.5 0-1-.5-1.5z"/></svg>Indice</button>
+      <button type="button" id="b-bilan" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16M7 16v-5M12 16V6M17 16v-8"/></svg>Bilan</button>
+    </div>
+  </footer>
+</div>
+
+<div class="overlay" id="ov-titre">
+  <div class="boite">
+    <img src="icone-192.png" alt="" width="84" height="84">
+    <h1>Échecs</h1>
+    <p class="accroche">Joue contre un grand maître qui t’explique tes bons et tes mauvais coups.</p>
+    <button type="button" class="gros" id="b-continuer" hidden>Continuer la partie</button>
+    <h2>Adversaire</h2>
+    <div id="niveaux" role="group" aria-label="Adversaire"></div>
+    <h2>Tes pièces</h2>
+    <div id="couleurs" role="group" aria-label="Tes pièces">
+      <button type="button" data-coul="w">Blanches</button><button type="button" data-coul="b">Noires</button><button type="button" data-coul="x">Au hasard</button>
+    </div>
+    <button type="button" class="gros" id="b-nouvelle">Nouvelle partie</button>
+    <button type="button" class="bascule" id="b-conseils"><span>Expliquer pendant la partie</span><i></i></button>
+    <button type="button" class="bascule" id="b-sons"><span>Sons</span><i></i></button>
+    <button type="button" class="discret" id="b-abandon" hidden>Abandonner la partie</button>
+    <details class="aide">
+      <summary>Comment ça marche ?</summary>
+      <ul>
+        <li><b>Touche une pièce</b>, puis la case où elle va. Tu peux aussi la faire glisser.</li>
+        <li>Après chaque coup, tu vois s’il était <b>bon ou mauvais</b>, et pourquoi.</li>
+        <li><b>Reprendre</b> annule ton dernier coup. Touche un coup de la liste pour revoir la position, puis repars de là si tu veux.</li>
+        <li><b>Bilan</b>, à la fin : ta précision, tes moments clés et un conseil.</li>
+        <li>Notation : R roi, D dame, T tour, F fou, C cavalier, × ou x prise, + échec, # mat.</li>
+        <li>Le grand maître est un programme, Stockfish, réglé à peu près à ce niveau. Il tourne dans ton appareil, même hors ligne.</li>
+      </ul>
+      <p class="credit">Moteur <a href="https://github.com/nmrugg/stockfish.js">Stockfish.js</a> (<a href="stockfish/Copying.txt">GPL v3</a>), règles chess.js, pièces de Colin M. L. Burnett.</p>
+    </details>
+    <a class="tous" href="../">← Tous les jeux</a>
+  </div>
+</div>
+
+<div class="overlay" id="ov-bilan">
+  <div class="boite" id="bilan" role="dialog" aria-modal="true" aria-label="Bilan de la partie"></div>
+</div>
+
+<script src="regles.js"></script>
+<script src="coeur.js"></script>
+<script src="moteur.js"></script>
+<script src="jeu.js"></script>
+</body>
+</html>
